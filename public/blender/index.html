@@ -4,8 +4,47 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light">
-  <meta name="description" content="围绕 X 原帖的 Blender、Three.js、p5.js、WebGL、Canvas、Manim 与 HTML/CSS/SVG，理解代码驱动视频的制作路线、运行环境、真实作品，以及 Agent 与 Skill 的分工。">
-  <title>用代码制作视频 · 技术调研</title>
+  <title>用代码制作视频 · Blender 与图形技术调研 | 姜丝儿 AI 研究所</title>
+  <meta name="description" content="围绕 Blender、Three.js、p5.js、WebGL、Canvas、Manim 与 HTML/CSS/SVG，分析 AI 辅助代码驱动视频的制作路线、真实作品、运行环境，以及 Agent 与 Skill 的分工。" />
+  <meta name="keywords" content="代码制作视频,Blender,Three.js,p5.js,WebGL,Canvas,Manim,程序化动画,AI 视频制作" />
+  <meta name="robots" content="index, follow, max-image-preview:large" />
+  <link rel="canonical" href="https://lab.langauto.tech/blender/" />
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="姜丝儿 AI 研究所" />
+  <meta property="og:title" content="用代码制作视频 · Blender 与图形技术调研 | 姜丝儿 AI 研究所" />
+  <meta property="og:description" content="围绕 Blender、Three.js、p5.js、WebGL、Canvas、Manim 与 HTML/CSS/SVG，分析 AI 辅助代码驱动视频的制作路线、真实作品、运行环境，以及 Agent 与 Skill 的分工。" />
+  <meta property="og:url" content="https://lab.langauto.tech/blender/" />
+  <meta property="og:locale" content="zh_CN" />
+  <meta property="og:image" content="https://lab.langauto.tech/portal/assets/05-blender.webp" />
+  <meta property="og:image:type" content="image/webp" />
+  <meta property="og:image:width" content="1024" />
+  <meta property="og:image:height" content="1024" />
+  <meta property="og:image:alt" content="用代码制作视频与图形技术调研专题海报" />
+  <meta property="article:section" content="AI 辅助视频与图形技术" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="用代码制作视频 · Blender 与图形技术调研 | 姜丝儿 AI 研究所" />
+  <meta name="twitter:description" content="围绕 Blender、Three.js、p5.js、WebGL、Canvas、Manim 与 HTML/CSS/SVG，分析 AI 辅助代码驱动视频的制作路线、真实作品、运行环境，以及 Agent 与 Skill 的分工。" />
+  <meta name="twitter:image" content="https://lab.langauto.tech/portal/assets/05-blender.webp" />
+  <meta name="twitter:image:alt" content="用代码制作视频与图形技术调研专题海报" />
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "TechArticle",
+      "headline": "用代码制作视频 · 技术路线、作品案例与落地方式",
+      "description": "围绕 Blender、Three.js、p5.js、WebGL、Canvas、Manim 与 HTML/CSS/SVG，分析 AI 辅助代码驱动视频的制作路线、真实作品、运行环境，以及 Agent 与 Skill 的分工。",
+      "url": "https://lab.langauto.tech/blender/",
+      "mainEntityOfPage": "https://lab.langauto.tech/blender/",
+      "image": "https://lab.langauto.tech/portal/assets/05-blender.webp",
+      "inLanguage": "zh-CN",
+      "articleSection": "AI 辅助视频与图形技术",
+      "datePublished": "2026-10-30",
+      "publisher": {
+        "@type": "Organization",
+        "name": "姜丝儿 AI 研究所",
+        "url": "https://lab.langauto.tech/"
+      }
+    }
+  </script>
   <style>
     :root{--ivory:#ffffff;--paper:#fcfbf7;--ink:#292a27;--text:#50514c;--muted:#777970;--line:#deded5;--amber:#ba650b;--amber-deep:#92500a;--amber-bright:#efa83f;--amber-soft:#fae9c9;--glass:rgba(255,255,255,.67);--radius:22px;--shadow:0 12px 38px rgba(74,60,32,.055),inset 0 1px 0 rgba(255,255,255,.95)}
     *{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:100px}body{margin:0;background:var(--ivory);color:var(--text);font:16px/1.95 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;letter-spacing:.01em}button,a{-webkit-tap-highlight-color:transparent}a{color:var(--amber-deep);text-decoration-thickness:1px;text-underline-offset:4px}a:hover{color:#713d08}button{font:inherit;cursor:pointer}button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var(--amber-bright);outline-offset:5px}button:disabled{cursor:default}svg{display:block}::selection{background:#f1d39b;color:var(--ink)}
