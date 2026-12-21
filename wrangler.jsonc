@@ -9,7 +9,7 @@
     "not_found_handling": "404-page"
   },
   "routes": [
-    { "pattern": "research.langauto.tech", "custom_domain": true }
+    { "pattern": "lab.langauto.tech", "custom_domain": true }
   ],
   "observability": { "enabled": true }
 }
