@@ -1,0 +1,484 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>姜丝儿 AI 研究所</title>
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('research-portal-theme');
+        if (saved === 'light' || saved === 'dark') {
+          document.documentElement.dataset.theme = saved;
+        }
+      } catch (e) {}
+    })();
+  </script>
+  <style>
+    :root,
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+      --page-bg: #06090f;
+      --page-surface: #0d1320;
+      --page-text: #f8fafc;
+      --page-muted: #94a3b8;
+      --page-border: rgba(255, 255, 255, 0.09);
+      --card-frame: rgba(255, 255, 255, 0.1);
+      --hero-shadow: 0 14px 40px -12px rgba(0, 0, 0, 0.65);
+      --card-shadow-rest: 0 8px 22px rgba(0, 0, 0, 0.42);
+      --card-shadow-hover: 0 14px 32px -10px rgba(0, 0, 0, 0.65);
+      --accent: #38bdf8;
+      --font-sans: 'PingFang SC', 'Hiragino Sans GB', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      --font-mono: 'SF Mono', ui-monospace, Menlo, Monaco, monospace;
+    }
+
+    :root[data-theme="light"] {
+      color-scheme: light;
+      --page-bg: #f6f7f9;
+      --page-surface: #ffffff;
+      --page-text: #0f172a;
+      --page-muted: #64748b;
+      --page-border: #e2e8f0;
+      --card-frame: rgba(15, 23, 42, 0.1);
+      --hero-shadow: 0 14px 36px -12px rgba(15, 23, 42, 0.22);
+      --card-shadow-rest: 0 6px 18px rgba(15, 23, 42, 0.08);
+      --card-shadow-hover: 0 14px 28px -10px rgba(15, 23, 42, 0.2);
+      --accent: #007aff;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--page-bg);
+      color: var(--page-text);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+      transition: background 0.25s ease, color 0.25s ease;
+    }
+
+    .shell {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 28px 28px 76px;
+    }
+
+    /* Prominent Centered Starfield Hero Banner */
+    header.portal-hero {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      min-height: 236px;
+      padding: 62px 28px 56px;
+      margin-bottom: 34px;
+      border-radius: 22px;
+      overflow: hidden;
+      background: #050814 url('/portal/assets/hero-starfield.webp?v=2') center 48% / cover no-repeat;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow: var(--hero-shadow);
+      color: #f8fafc;
+    }
+
+    header.portal-hero .hero-video {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 48%;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      header.portal-hero .hero-video { display: none; }
+    }
+
+    header.portal-hero::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      background:
+        radial-gradient(ellipse 46% 74% at 50% 52%, rgba(4, 7, 16, 0.72) 0%, rgba(4, 7, 16, 0.36) 52%, rgba(4, 7, 16, 0.06) 100%),
+        linear-gradient(180deg, rgba(4, 7, 16, 0.2) 0%, rgba(4, 7, 16, 0.04) 45%, rgba(4, 7, 16, 0.34) 100%);
+      pointer-events: none;
+    }
+
+    .hero-inner {
+      position: relative;
+      z-index: 2;
+      max-width: 680px;
+    }
+
+    .hero-eyebrow {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 600;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: rgba(186, 230, 253, 0.94);
+      text-shadow: 0 2px 12px rgba(4, 7, 16, 0.9);
+      margin-bottom: 12px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(32px, 4.2vw, 44px);
+      line-height: 1.18;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      color: #ffffff;
+      text-shadow:
+        0 2px 14px rgba(4, 7, 16, 0.95),
+        0 6px 32px rgba(4, 7, 16, 0.8),
+        0 0 24px rgba(56, 189, 248, 0.28);
+    }
+
+    .hero-sub {
+      margin: 12px 0 0;
+      font-size: 14.5px;
+      line-height: 1.6;
+      color: rgba(241, 245, 249, 0.9);
+      text-shadow: 0 2px 14px rgba(4, 7, 16, 0.95);
+      letter-spacing: 0.02em;
+    }
+
+    .theme-toggle {
+      position: absolute;
+      top: 18px;
+      right: 20px;
+      z-index: 3;
+      appearance: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 13px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: rgba(10, 15, 28, 0.56);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      color: rgba(241, 245, 249, 0.88);
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: border-color 0.2s ease, background 0.2s ease, color 0.2s ease;
+    }
+
+    .theme-toggle:hover {
+      border-color: rgba(125, 211, 252, 0.72);
+      background: rgba(15, 23, 42, 0.82);
+      color: #ffffff;
+    }
+
+    .theme-toggle:focus-visible {
+      outline: 2px solid #38bdf8;
+      outline-offset: 2px;
+    }
+
+    .theme-toggle svg {
+      width: 14px;
+      height: 14px;
+      flex-shrink: 0;
+    }
+
+    /* Square Cyber Gallery Grid with Refined 1/4 Z-Depth Hover */
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 22px;
+      perspective: 1400px;
+    }
+
+    @media (max-width: 960px) {
+      .gallery-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    @media (max-width: 640px) {
+      .gallery-grid { grid-template-columns: 1fr; }
+      .shell { padding: 18px 16px 56px; }
+      header.portal-hero { min-height: 200px; padding: 56px 20px 44px; border-radius: 18px; }
+      .theme-toggle { top: 14px; right: 14px; }
+    }
+
+    .poster-card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      aspect-ratio: 1 / 1;
+      border-radius: 18px;
+      overflow: hidden;
+      text-decoration: none;
+      color: #f8fafc;
+      background: #070b14;
+      border: 1px solid var(--card-frame);
+      box-shadow: var(--card-shadow-rest);
+      --rx: 0deg;
+      --ry: 0deg;
+      --mx: 50%;
+      --my: 30%;
+      transform: perspective(1100px) translate3d(0, 0, 0) rotateX(0deg) rotateY(0deg) scale(1);
+      will-change: transform, box-shadow, opacity, filter;
+      transition:
+        transform 0.34s cubic-bezier(0.22, 1, 0.36, 1),
+        box-shadow 0.34s cubic-bezier(0.22, 1, 0.36, 1),
+        border-color 0.28s ease,
+        opacity 0.3s ease,
+        filter 0.3s ease;
+    }
+
+    .poster-bg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 38%;
+      transform: scale(1.01);
+      transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), filter 0.35s ease;
+    }
+
+    .poster-scrim {
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(180deg,
+          rgba(7, 11, 20, 0.52) 0%,
+          rgba(7, 11, 20, 0.04) 32%,
+          rgba(7, 11, 20, 0.22) 58%,
+          rgba(7, 11, 20, 0.92) 100%);
+      pointer-events: none;
+    }
+
+    .poster-spot {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(340px circle at var(--mx) var(--my), var(--spot, rgba(56, 189, 248, 0.2)), transparent 65%);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s ease;
+    }
+
+    /* Non-hovered siblings gently recede (ultra-subtle depth) */
+    .gallery-grid:has(.poster-card:hover) .poster-card:not(:hover) {
+      transform: perspective(1100px) translate3d(0, 1px, -7px) scale(0.995);
+      opacity: 0.93;
+      filter: saturate(0.96) brightness(0.97);
+    }
+
+    /* Hovered card cleanly elevates onto a subtly higher plane */
+    .poster-card:hover,
+    .poster-card:focus-visible {
+      z-index: 10;
+      transform: perspective(1100px) translate3d(0, -2.5px, 6px) rotateX(var(--rx)) rotateY(var(--ry)) scale(1.005);
+      border-color: var(--rim, rgba(56, 189, 248, 0.52));
+      box-shadow:
+        var(--card-shadow-hover),
+        0 0 0 1px var(--rim, rgba(56, 189, 248, 0.24)),
+        0 6px 18px -8px var(--spot, rgba(56, 189, 248, 0.22));
+      outline: none;
+    }
+
+    .poster-card:hover .poster-bg {
+      transform: scale(1.022);
+      filter: brightness(1.03);
+    }
+
+    .poster-card:hover .poster-spot {
+      opacity: 0.85;
+    }
+
+    .poster-top {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 18px 20px 0;
+    }
+
+    .poster-index {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 600;
+      color: rgba(248, 250, 252, 0.65);
+      letter-spacing: 0.08em;
+    }
+
+    .poster-pill {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3.5px 9.5px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.56);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      color: rgba(248, 250, 252, 0.92);
+    }
+
+    .poster-bottom {
+      position: relative;
+      z-index: 2;
+      padding: 0 20px 20px;
+    }
+
+    .poster-title {
+      margin: 0 0 5px;
+      font-size: 20px;
+      line-height: 1.26;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      color: #ffffff;
+    }
+
+    .poster-desc {
+      margin: 0 0 12px;
+      font-size: 12.5px;
+      line-height: 1.48;
+      color: rgba(226, 232, 240, 0.82);
+    }
+
+    .poster-cta {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--cta, #38bdf8);
+    }
+
+    .poster-cta .arrow {
+      display: inline-block;
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .poster-card:hover .poster-cta .arrow {
+      transform: translateX(4px);
+    }
+
+    .gallery-empty {
+      padding: 72px 24px;
+      border: 1px dashed var(--page-border);
+      border-radius: 18px;
+      text-align: center;
+      color: var(--page-muted);
+      font-size: 14px;
+      letter-spacing: 0.04em;
+    }
+
+    footer {
+      margin-top: 44px;
+      padding-top: 16px;
+      border-top: 1px solid var(--page-border);
+      font-size: 12.5px;
+      color: var(--page-muted);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .poster-card, .poster-bg, .poster-cta .arrow { transition: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header class="portal-hero">
+      <video class="hero-video" autoplay muted loop playsinline preload="auto"
+             poster="/portal/assets/hero-starfield.webp?v=2" aria-hidden="true" tabindex="-1">
+        <source src="/portal/assets/hero-starfield.mp4" type="video/mp4" />
+      </video>
+      <button type="button" class="theme-toggle" id="theme-toggle" aria-label="切换浅色或深色主题">
+        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="4"></circle>
+          <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+        </svg>
+        <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+        </svg>
+        <span class="theme-toggle-label">切换浅色</span>
+      </button>
+
+      <div class="hero-inner">
+        <div class="hero-eyebrow">JIANGSIER AI RESEARCH LAB</div>
+        <h1>姜丝儿 AI 研究所</h1>
+        <p class="hero-sub">AI Agents 编排、协同架构与工具评测专题</p>
+      </div>
+    </header>
+
+    <main aria-label="研究专题导航">
+      <div class="gallery-empty">专题文章即将上线</div>
+    </main>
+
+    <footer>
+      <span>© 2026 姜丝儿 AI 研究所 · research.langauto.tech</span>
+      <span>默认深色主题 · 支持手动切换浅色 / 深色</span>
+    </footer>
+  </div>
+
+  <script>
+    (function initThemeToggle() {
+      const STORAGE_KEY = 'research-portal-theme';
+      const root = document.documentElement;
+      const btn = document.getElementById('theme-toggle');
+      if (!btn) return;
+      const iconSun = btn.querySelector('.icon-sun');
+      const iconMoon = btn.querySelector('.icon-moon');
+      const label = btn.querySelector('.theme-toggle-label');
+
+      function getCurrentTheme() {
+        return root.dataset.theme === 'light' ? 'light' : 'dark';
+      }
+
+      function syncButton() {
+        const isDark = getCurrentTheme() === 'dark';
+        iconSun.style.display = isDark ? 'block' : 'none';
+        iconMoon.style.display = isDark ? 'none' : 'block';
+        label.textContent = isDark ? '切换浅色' : '切换深色';
+        btn.setAttribute('aria-label', isDark ? '切换到浅色主题' : '切换到深色主题');
+        btn.setAttribute('aria-pressed', String(!isDark));
+      }
+
+      btn.addEventListener('click', () => {
+        const next = getCurrentTheme() === 'dark' ? 'light' : 'dark';
+        root.dataset.theme = next;
+        try { localStorage.setItem(STORAGE_KEY, next); } catch (e) {}
+        syncButton();
+      });
+
+      syncButton();
+    })();
+
+    (function initCardTilt() {
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      document.querySelectorAll('.poster-card').forEach(card => {
+        card.addEventListener('pointermove', e => {
+          const r = card.getBoundingClientRect();
+          const px = (e.clientX - r.left) / r.width;
+          const py = (e.clientY - r.top) / r.height;
+          const ry = (px - 0.5) * 1;
+          const rx = (0.5 - py) * 1;
+          card.style.setProperty('--rx', rx.toFixed(2) + 'deg');
+          card.style.setProperty('--ry', ry.toFixed(2) + 'deg');
+          card.style.setProperty('--mx', (px * 100).toFixed(1) + '%');
+          card.style.setProperty('--my', (py * 100).toFixed(1) + '%');
+        });
+        card.addEventListener('pointerleave', () => {
+          card.style.setProperty('--rx', '0deg');
+          card.style.setProperty('--ry', '0deg');
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

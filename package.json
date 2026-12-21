@@ -1,0 +1,13 @@
+{
+  "name": "jiangsier-ai-lab",
+  "version": "0.1.0",
+  "private": true,
+  "description": "JIANGSIER AI RESEARCH LAB — static research portal on Cloudflare Workers",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy"
+  },
+  "devDependencies": {
+    "wrangler": "^4.60.0"
+  }
+}
