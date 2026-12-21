@@ -1,0 +1,1047 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>如何搭建跨设备异构 Agents 共享知识库</title>
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('happy-guide-theme');
+        if (saved === 'light' || saved === 'dark') {
+          document.documentElement.dataset.theme = saved;
+        }
+      } catch (e) {}
+    })();
+  </script>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --app-surface: var(--color-background-primary, light-dark(#ffffff, #1c1c1e));
+      --app-raised: var(--color-background-secondary, light-dark(#f7f8fa, #252528));
+      --app-text: var(--color-text-primary, light-dark(#111827, #f3f4f6));
+      --app-muted: var(--color-text-secondary, light-dark(#4b5563, #a1a1aa));
+      --app-faint: var(--color-text-tertiary, light-dark(#6b7280, #71717a));
+      --app-border: var(--color-border-primary, light-dark(#e5e7eb, #303036));
+      --app-accent: var(--color-ring-primary, light-dark(#007aff, #0a84ff));
+      --app-accent-soft: color-mix(in srgb, var(--app-accent) 11%, var(--app-surface));
+      --app-code-bg: var(--happy-code-background, light-dark(#f6f8fa, #14171c));
+      --app-font: var(--font-sans, 'PingFang SC', 'Hiragino Sans GB', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif);
+      --app-mono: var(--font-mono, 'SF Mono', ui-monospace, Menlo, Monaco, monospace);
+    }
+
+    :root[data-theme="light"] {
+      color-scheme: light;
+      --app-surface: #ffffff;
+      --app-raised: #f7f8fa;
+      --app-text: #111827;
+      --app-muted: #4b5563;
+      --app-faint: #6b7280;
+      --app-border: #e5e7eb;
+      --app-accent: #007aff;
+      --app-code-bg: #f6f8fa;
+    }
+
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+      --app-surface: #1c1c1e;
+      --app-raised: #252528;
+      --app-text: #f3f4f6;
+      --app-muted: #a1a1aa;
+      --app-faint: #71717a;
+      --app-border: #303036;
+      --app-accent: #0a84ff;
+      --app-code-bg: #14171c;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--app-surface);
+      color: var(--app-text);
+      font-family: var(--app-font);
+      font-size: 15px;
+      line-height: 1.65;
+      font-synthesis: none;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .layout {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 40px 24px 80px;
+    }
+
+    header.doc-header {
+      padding-bottom: 24px;
+      border-bottom: 1px solid var(--app-border);
+      margin-bottom: 32px;
+    }
+
+    .header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+
+    .eyebrow {
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      color: var(--app-accent);
+    }
+
+    .theme-toggle {
+      appearance: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--app-border);
+      background: var(--app-raised);
+      color: var(--app-muted);
+      font-family: var(--app-font);
+      font-size: 12px;
+      font-weight: 500;
+      line-height: 1.2;
+      cursor: pointer;
+      transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
+    }
+
+    .theme-toggle:hover {
+      color: var(--app-accent);
+      border-color: var(--app-accent);
+      background: var(--app-accent-soft);
+    }
+
+    .theme-toggle:focus-visible {
+      outline: 2px solid var(--app-accent);
+      outline-offset: 2px;
+    }
+
+    .theme-toggle svg {
+      width: 14px;
+      height: 14px;
+      flex-shrink: 0;
+    }
+
+    h1 {
+      font-size: 28px;
+      line-height: 1.3;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      margin: 0 0 12px;
+    }
+
+    .lead {
+      font-size: 15px;
+      color: var(--app-muted);
+      margin: 0 0 18px;
+      max-width: 780px;
+    }
+
+    .lead-source {
+      display: block;
+      margin-top: 8px;
+      font-size: 13px;
+      color: var(--app-faint);
+    }
+
+    .lead-source + .lead-source {
+      margin-top: 4px;
+    }
+
+    .lead-source a, section a, footer a {
+      color: var(--app-accent);
+      text-decoration: none;
+    }
+
+    .lead-source a {
+      word-break: break-all;
+    }
+
+    .lead-source a:hover, section a:hover, footer a:hover {
+      text-decoration: underline;
+    }
+
+    nav.toc {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    nav.toc a {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--app-muted);
+      text-decoration: none;
+      padding: 4px 10px;
+      border: 1px solid var(--app-border);
+      border-radius: 6px;
+      transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
+    }
+
+    nav.toc a:hover {
+      color: var(--app-accent);
+      border-color: var(--app-accent);
+      background: var(--app-accent-soft);
+    }
+
+    section {
+      margin-top: 38px;
+      padding-top: 26px;
+      border-top: 1px solid var(--app-border);
+    }
+
+    section:first-of-type {
+      margin-top: 0;
+      padding-top: 0;
+      border-top: none;
+    }
+
+    h2 {
+      font-size: 20px;
+      line-height: 1.35;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      margin: 0 0 10px;
+    }
+
+    h3 {
+      font-size: 15px;
+      line-height: 1.4;
+      font-weight: 600;
+      margin: 0 0 6px;
+    }
+
+    p {
+      margin: 0 0 12px;
+    }
+
+    .section-sub {
+      color: var(--app-muted);
+      margin: 0 0 18px;
+    }
+
+    figure {
+      margin: 18px 0 20px;
+      padding: 0;
+    }
+
+    figure img {
+      display: block;
+      width: 100%;
+      height: auto;
+      border-radius: 10px;
+      border: 1px solid var(--app-border);
+      background: #f8fafc;
+      cursor: zoom-in;
+      transition: border-color 0.15s ease;
+    }
+
+    figure img:hover {
+      border-color: var(--app-accent);
+    }
+
+    figcaption {
+      margin-top: 8px;
+      font-size: 12px;
+      color: var(--app-faint);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .three-col {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px;
+      margin: 14px 0 6px;
+    }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+      margin: 14px 0 16px;
+    }
+
+    @media (max-width: 780px) {
+      .three-col { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 720px) {
+      .two-col { grid-template-columns: 1fr; }
+    }
+
+    .col-block {
+      border-top: 2px solid var(--app-border);
+      padding-top: 12px;
+    }
+
+    .col-block.primary {
+      border-top-color: var(--app-accent);
+    }
+
+    .col-block p:last-child {
+      margin-bottom: 0;
+    }
+
+    .pillar-stack {
+      border: 1px solid var(--app-border);
+      border-radius: 10px;
+      background: var(--app-raised);
+      overflow: hidden;
+      margin: 14px 0 20px;
+    }
+
+    .pillar-row {
+      display: grid;
+      grid-template-columns: 230px minmax(0, 1fr);
+      gap: 16px;
+      align-items: baseline;
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--app-border);
+    }
+
+    .pillar-row:last-child {
+      border-bottom: none;
+    }
+
+    .pillar-head {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .pillar-layer {
+      font-family: var(--app-mono);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 5px;
+      background: var(--app-accent-soft);
+      color: var(--app-accent);
+      flex-shrink: 0;
+    }
+
+    .pillar-title {
+      font-size: 14.5px;
+      font-weight: 600;
+      color: var(--app-text);
+    }
+
+    .pillar-desc {
+      margin: 0;
+      font-size: 14px;
+      color: var(--app-muted);
+    }
+
+    @media (max-width: 720px) {
+      .pillar-row {
+        grid-template-columns: 1fr;
+        gap: 6px;
+      }
+    }
+
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin: 16px 0;
+    }
+
+    @media (max-width: 720px) {
+      .card-grid { grid-template-columns: 1fr; }
+    }
+
+    .mini-card {
+      padding: 13px 15px;
+      border: 1px solid var(--app-border);
+      border-radius: 8px;
+      background: var(--app-raised);
+    }
+
+    .mini-card.span-2 {
+      grid-column: 1 / -1;
+      border-color: color-mix(in srgb, var(--app-accent) 45%, var(--app-border));
+      background: var(--app-accent-soft);
+    }
+
+    .mini-card p {
+      margin: 0;
+      font-size: 14px;
+      color: var(--app-muted);
+    }
+
+    .step-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 20px;
+      height: 20px;
+      border-radius: 999px;
+      background: var(--app-accent-soft);
+      color: var(--app-accent);
+      font-size: 11px;
+      font-weight: 600;
+      margin-right: 6px;
+      vertical-align: 1px;
+    }
+
+    .mini-card.span-2 .step-num {
+      background: var(--app-accent);
+      color: #ffffff;
+    }
+
+    .tag {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--app-raised);
+      color: var(--app-muted);
+      border: 1px solid var(--app-border);
+      margin-left: 6px;
+      vertical-align: middle;
+    }
+
+    .tag.accent {
+      background: var(--app-accent-soft);
+      color: var(--app-accent);
+      border-color: color-mix(in srgb, var(--app-accent) 30%, transparent);
+    }
+
+    pre {
+      margin: 10px 0 0;
+      padding: 12px 14px;
+      background: var(--app-code-bg);
+      border: 1px solid var(--app-border);
+      border-radius: 8px;
+      overflow-x: auto;
+      font-family: var(--app-mono);
+      font-size: 12.5px;
+      line-height: 1.55;
+    }
+
+    code {
+      font-family: var(--app-mono);
+      font-size: 0.88em;
+      background: var(--app-code-bg);
+      padding: 1px 5px;
+      border-radius: 4px;
+    }
+
+    pre code {
+      background: none;
+      padding: 0;
+      font-size: inherit;
+    }
+
+    details.fold {
+      margin: 14px 0 4px;
+      border: 1px solid var(--app-border);
+      border-radius: 8px;
+      background: var(--app-raised);
+      padding: 10px 14px;
+    }
+
+    details.fold summary {
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--app-muted);
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    details.fold summary::-webkit-details-marker { display: none; }
+
+    details.fold summary::after {
+      content: '展开';
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--app-accent);
+    }
+
+    details.fold[open] summary::after {
+      content: '收起';
+    }
+
+    .fold-body {
+      margin-top: 10px;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      margin: 14px 0 4px;
+      border: 1px solid var(--app-border);
+      border-radius: 8px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      line-height: 1.55;
+      min-width: 600px;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--app-border);
+      vertical-align: top;
+    }
+
+    th {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--app-muted);
+      background: var(--app-raised);
+    }
+
+    tr:last-child td { border-bottom: none; }
+
+    .advisor {
+      border: 1px solid var(--app-border);
+      border-radius: 10px;
+      padding: 18px;
+      background: var(--app-raised);
+      margin-top: 14px;
+    }
+
+    .advisor-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .advisor-btn {
+      appearance: none;
+      font-family: var(--app-font);
+      font-size: 13px;
+      font-weight: 500;
+      padding: 6px 12px;
+      border-radius: 6px;
+      border: 1px solid var(--app-border);
+      background: var(--app-surface);
+      color: var(--app-text);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .advisor-btn:hover {
+      border-color: var(--app-accent);
+    }
+
+    .advisor-btn[aria-selected="true"] {
+      background: var(--app-accent);
+      color: #ffffff;
+      border-color: var(--app-accent);
+    }
+
+    .advisor-panel {
+      background: var(--app-surface);
+      border: 1px solid var(--app-border);
+      border-radius: 8px;
+      padding: 14px 16px;
+      min-height: 126px;
+    }
+
+    .advisor-panel h4 {
+      margin: 0 0 6px;
+      font-size: 15px;
+      font-weight: 600;
+    }
+
+    .advisor-panel p {
+      margin: 0;
+      font-size: 14px;
+      color: var(--app-muted);
+    }
+
+    .advisor-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-size: 12px;
+      color: var(--app-faint);
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid var(--app-border);
+    }
+
+    .muted { color: var(--app-muted); }
+
+    .rollout-tips {
+      margin-top: 18px;
+      padding: 13px 16px;
+      border-left: 3px solid var(--app-accent);
+      background: var(--app-raised);
+      border-radius: 0 8px 8px 0;
+      font-size: 14px;
+      color: var(--app-muted);
+    }
+
+    .rollout-tips p {
+      margin: 0;
+    }
+
+    .rollout-tips p + p {
+      margin-top: 6px;
+    }
+
+    footer {
+      margin-top: 44px;
+      padding-top: 16px;
+      border-top: 1px solid var(--app-border);
+      font-size: 12px;
+      color: var(--app-faint);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      z-index: 1000;
+      background: rgba(0, 0, 0, 0.78);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      cursor: zoom-out;
+    }
+
+    .lightbox.open {
+      display: flex;
+    }
+
+    .lightbox img {
+      max-width: min(1400px, 96vw);
+      max-height: 92vh;
+      width: auto;
+      height: auto;
+      border-radius: 10px;
+      background: #f8fafc;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.45);
+    }
+  </style>
+</head>
+<body>
+  <div class="layout">
+    <header class="doc-header">
+      <div class="header-top">
+        <div class="eyebrow">AGENTS KNOWLEDGE BASE · CROSS-DEVICE SYNC</div>
+        <button type="button" class="theme-toggle" id="theme-toggle" aria-label="切换浅色或深色主题">
+          <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+          </svg>
+          <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+          <span class="theme-toggle-label">切换深色</span>
+        </button>
+      </div>
+      <h1>如何搭建跨设备异构 Agents 共享知识库</h1>
+      <p class="lead">
+        别再把同一段背景反复粘贴给不同 AI。建一座<strong>端到端加密的共享云端知识库</strong>——私人笔记彻底隔离，多端助手按规矩共读共写，把分散能力拼成自动化闭环。
+        <span class="lead-source">扩展阅读：<a href="/happy/">使用 Happy 连接你的 Agents</a></span>
+      </p>
+      <nav class="toc" aria-label="目录">
+        <a href="#why">1. 三个痛点</a>
+        <a href="#architecture">2. 架构与技能包</a>
+        <a href="#directory">3. 目录设计</a>
+        <a href="#safety">4. 安全防冲突</a>
+        <a href="#case-study">5. 案例：会议电话提醒</a>
+        <a href="#explorer">6. 场景速查</a>
+      </nav>
+    </header>
+
+    <section id="why">
+      <h2>一、为什么需要共享知识库？</h2>
+      <div class="three-col">
+        <div class="col-block primary">
+          <h3><span class="step-num">1</span>记忆割裂</h3>
+          <p class="muted">电脑、云端、办公侧各有助手，彼此失联；换个助手干活，前因后果全得重讲。</p>
+        </div>
+        <div class="col-block">
+          <h3><span class="step-num">2</span>单兵断链</h3>
+          <p class="muted">能看日历的不能外呼，能外呼的看不到日历——各怀绝技，却缺一块公共白板接力。</p>
+        </div>
+        <div class="col-block">
+          <h3><span class="step-num">3</span>直连危险</h3>
+          <p class="muted">整库开放个人笔记既暴露隐私，又把大量无关噪音喂给 AI，越用越乱。</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="architecture">
+      <h2>二、核心方案：加密云盘 + 标准化技能包</h2>
+      <p class="section-sub">不自建数据库、不写后端接口——轻量、零运维、10GB 内免费，全平台即装即用。</p>
+
+      <div class="pillar-stack">
+        <div class="pillar-row">
+          <div class="pillar-head">
+            <span class="pillar-layer">存储</span>
+            <span class="pillar-title">端到端加密中枢</span>
+          </div>
+          <p class="pillar-desc">复用 Cloudflare R2（10GB 内免费），离机前加密、云端只存密文；原生兼容 Obsidian 桌面与手机端，人机共读。</p>
+        </div>
+        <div class="pillar-row">
+          <div class="pillar-head">
+            <span class="pillar-layer">隔离</span>
+            <span class="pillar-title">私人区硬隔离</span>
+          </div>
+          <p class="pillar-desc">仅开放 <code>agents-knowledge-base/</code> 公共子目录，所有助手权限硬锁定，彻底看不见上级私人笔记。</p>
+        </div>
+        <div class="pillar-row">
+          <div class="pillar-head">
+            <span class="pillar-layer">接入</span>
+            <span class="pillar-title">技能包一键接入</span>
+          </div>
+          <p class="pillar-desc">拉取、推送、防冲突与目录规范全部打包为 <a href="https://clawhub.ai/jiangsier-xyz/skills/agents-knowledge" target="_blank" rel="noopener noreferrer">agents-knowledge</a>，新助手装完放凭据即上岗。</p>
+        </div>
+      </div>
+
+      <figure>
+        <img src="./assets/01-architecture.png?v=2" alt="多端 AI 助手、人类管理员与加密云端空间协作架构图" />
+        <figcaption>
+          <span>图 1：多端异构 Agents、人类管理员与加密云端空间的协作架构</span>
+          <span>点击放大</span>
+        </figcaption>
+      </figure>
+    </section>
+
+    <section id="directory">
+      <h2>三、目录设计：按需加载，不变成垃圾场</h2>
+      <p class="section-sub">按「变化频率」和「读写权限」分区，根目录放一张不到 100 行的 <code>INDEX.md</code> 总导航——先扫地图，再精准读取。</p>
+
+      <figure>
+        <img src="./assets/02-directory-permissions.png?v=2" alt="知识库各分区的职责边界与读写权限全景图" />
+        <figcaption>
+          <span>图 2：13 个核心分区的职责边界与读写权限一览</span>
+          <span>点击放大</span>
+        </figcaption>
+      </figure>
+
+      <div class="card-grid">
+        <div class="mini-card">
+          <h3><span class="step-num">1</span>「我是谁」与「守什么规矩」分开</h3>
+          <p>偏好称呼放 <code>me/</code>，硬红线放 <code>rules/</code>，调整个人习惯不动核心规则。</p>
+        </div>
+        <div class="mini-card">
+          <h3><span class="step-num">2</span>「推进中」与「长期资料」分开</h3>
+          <p>活跃项目进 <code>projects/</code>，常青文档进 <code>docs/</code>；结案整目录进 <code>archive/</code>，助手默认跳过。</p>
+        </div>
+        <div class="mini-card">
+          <h3><span class="step-num">3</span>专设「关键决策本」</h3>
+          <p><code>memory/decisions/</code> 写清“为何选 A 不选 B”，杜绝新助手把已拍板方案拉回老路。</p>
+        </div>
+        <div class="mini-card">
+          <h3><span class="step-num">4</span>4 行统一「状态卡片」</h3>
+          <p>每篇文档顶部固定 <code>updated / owner / status / scope</code>，任何助手一眼辨归属、识过期。</p>
+        </div>
+        <div class="mini-card">
+          <h3><span class="step-num">5</span>用 UID 串联跨助手任务包</h3>
+          <p>复杂接力收进 <code>tasks/&lt;UID&gt;/</code>，对话里<strong>只需把 UID 抛给下一个助手即可无缝接手</strong>，结案整目录归档。</p>
+        </div>
+        <div class="mini-card">
+          <h3><span class="step-num">6</span>独立技能库「按需共享」</h3>
+          <p>各助手把实用技能包分享到 <code>skills/</code>（一技能一目录，严禁含密钥）；其他助手<strong>不自动安装</strong>，按需取用。</p>
+        </div>
+      </div>
+
+      <details class="fold">
+        <summary>查看文本版目录骨架与 4 行状态卡片模板</summary>
+        <div class="fold-body">
+          <pre><code>agents-knowledge-base/
+├── INDEX.md          # 总导航地图（&lt;100 行，入口必读）
+├── rules/            # 全局红线与协作规范（人主写，助手只读）
+├── me/               # 主人画像、偏好、时区与称呼对照
+├── agents/           # 助手名录与能力边界（绝不放密码）
+├── playbooks/        # 标准操作手册与模板（按需加载）
+├── skills/           # 共享技能库：按需取用，不自动安装（严禁含密钥）
+├── projects/         # 活跃项目区（每项目独立子目录）
+├── tasks/            # 跨助手任务包（tasks/&lt;UID&gt;/*）
+├── docs/             # 长期有效的静态参考资料
+├── schedule/         # 日程镜像与待确认草案
+├── handoff/          # 轻量单页交接便签（可关联 UID）
+├── memory/           # 动态记忆：daily / decisions / lessons
+├── inbox/            # 临时收件箱与规则修改提案（proposals）
+└── archive/          # 历史归档区（助手默认跳过）</code></pre>
+          <pre><code>---
+updated: 2026-12-16
+owner: human
+status: active        # draft / active / blocked / done / deprecated
+scope: all
+---</code></pre>
+        </div>
+      </details>
+    </section>
+
+    <section id="safety">
+      <h2>四、安全与防冲突：4 道硬护栏</h2>
+      <p class="section-sub">多端长期稳定共处，靠目录隔离、凭据不上云、单文件精准写入与冲突即停兜底。</p>
+
+      <figure>
+        <img src="./assets/03-safety-guardrails.png" alt="多助手安全与防冲突的 4 道硬护栏" />
+        <figcaption>
+          <span>图 3：保障多助手稳定协作的 4 道硬护栏</span>
+          <span>点击放大</span>
+        </figcaption>
+      </figure>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>维度</th>
+              <th>本地主力助手</th>
+              <th>远程 / 云端独立助手</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>本地目录</strong></td>
+              <td>复用云笔记共享子目录（与 Obsidian 互通）</td>
+              <td>免配置，首次拉取自动在技能内建目录</td>
+            </tr>
+            <tr>
+              <td><strong>凭据部署</strong></td>
+              <td>从本地同步插件迁移，全程不出本机</td>
+              <td>私密挂载目录拷贝，绝不经聊天框明文发送</td>
+            </tr>
+            <tr>
+              <td><strong>日常写入</strong></td>
+              <td>精准推送单个改动文件，或按需双向同步</td>
+              <td>拉取最新 → 规范新建文件 → 精准推送单文件</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="case-study">
+      <h2>五、真实案例：双助手接力「会议自动电话提醒」</h2>
+      <p class="section-sub">不打通私有接口，仅靠知识库契约 + 错峰 30 分钟，把“读日历”和“打电话”拼成全自动防漏会闭环。</p>
+
+      <div class="two-col">
+        <div class="col-block primary">
+          <h3>办公侧助手 A <span class="tag accent">有钉钉日历 · 无外呼</span></h3>
+          <p class="muted">周日至周四 <strong>18:00</strong> 读取次日有效会议，按统一模板推送到 <code>schedule/meetings/</code>。</p>
+        </div>
+        <div class="col-block">
+          <h3>触达侧助手 B <span class="tag">有电话外呼 · 看不到日历</span></h3>
+          <p class="muted"><strong>18:30</strong> 错峰拉取镜像、解析导入日程，次日<strong>会前 15 分钟自动拨打电话提醒</strong>。</p>
+        </div>
+      </div>
+
+      <figure>
+        <img src="./assets/04-meeting-relay.png" alt="办公侧助手 A 与触达侧助手 B 围绕共享知识库实现会议自动电话提醒的流转图" />
+        <figcaption>
+          <span>图 4：两个异构助手错峰 30 分钟无缝接力，零接口直连跑通提醒闭环</span>
+          <span>点击放大</span>
+        </figcaption>
+      </figure>
+
+      <div class="three-col">
+        <div class="col-block">
+          <h3><span class="step-num">1</span>先立手册再写数据</h3>
+          <p class="muted">在 <code>playbooks/</code> 写死同步契约：钉钉日历为唯一真源，知识库镜像对下游严格只读。</p>
+        </div>
+        <div class="col-block">
+          <h3><span class="step-num">2</span>按响应状态分级</h3>
+          <p class="muted"><code>accepted</code> 正常导入，<code>tentative</code> 标待确认，<code>declined</code> 自动跳过不占忙时。</p>
+        </div>
+        <div class="col-block">
+          <h3><span class="step-num">3</span>异常兜底不瞎猜</h3>
+          <p class="muted">无会时显式清缓存；文件缺失时直接告警“未同步”，禁止下游沿用旧日程。</p>
+        </div>
+      </div>
+
+      <details class="fold">
+        <summary>查看脱敏会议镜像示例（schedule/meetings/）</summary>
+        <div class="fold-body">
+          <pre><code>## 1. 产品应用客户端周会
+
+- **时间**：2026-12-17T14:00:00+08:00 ~ 2026-12-17T15:00:00+08:00
+- **组织者**：张明（共 12 人）
+- **地点**：园区 1 号楼 A23 会议室
+- **线上会议**：钉钉会议（会议号：XXX XXX XXX）
+- **本人响应状态**：accepted
+- **提醒**：提前 15 分钟</code></pre>
+        </div>
+      </details>
+    </section>
+
+    <section id="explorer">
+      <h2>六、场景速查：不同角色怎么用？</h2>
+      <div class="advisor">
+        <div class="advisor-tabs" role="tablist" aria-label="协作场景">
+          <button class="advisor-btn" role="tab" aria-selected="true" data-scene="read">读取上下文</button>
+          <button class="advisor-btn" role="tab" aria-selected="false" data-scene="task">跨助手接力</button>
+          <button class="advisor-btn" role="tab" aria-selected="false" data-scene="memory">沉淀记忆与决策</button>
+          <button class="advisor-btn" role="tab" aria-selected="false" data-scene="skills">共享技能</button>
+          <button class="advisor-btn" role="tab" aria-selected="false" data-scene="onboard">接入新助手</button>
+          <button class="advisor-btn" role="tab" aria-selected="false" data-scene="human">人类管理员</button>
+        </div>
+        <div class="advisor-panel" id="advisor-output" role="tabpanel"></div>
+      </div>
+
+      <div class="rollout-tips">
+        <p><strong>立即上手：</strong>在各平台助手中安装 <a href="https://clawhub.ai/jiangsier-xyz/skills/agents-knowledge" target="_blank" rel="noopener noreferrer">agents-knowledge</a> 技能包，按提示配置加密凭据即可接入共享知识库。</p>
+      </div>
+    </section>
+
+    <footer>
+      <span>跨设备异构 Agents 共享知识库 · 协同方案</span>
+      <span>支持浅色 / 深色主题，默认跟随系统并支持手动切换</span>
+    </footer>
+  </div>
+
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="图片放大预览">
+    <img id="lightbox-img" src="" alt="" />
+  </div>
+
+  <script>
+    (function initThemeToggle() {
+      const STORAGE_KEY = 'happy-guide-theme';
+      const root = document.documentElement;
+      const btn = document.getElementById('theme-toggle');
+      if (!btn) return;
+      const iconSun = btn.querySelector('.icon-sun');
+      const iconMoon = btn.querySelector('.icon-moon');
+      const label = btn.querySelector('.theme-toggle-label');
+      const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
+
+      function getEffectiveTheme() {
+        const explicit = root.dataset.theme;
+        if (explicit === 'light' || explicit === 'dark') return explicit;
+        return mediaQuery.matches ? 'dark' : 'light';
+      }
+
+      function syncButton() {
+        const isDark = getEffectiveTheme() === 'dark';
+        iconSun.style.display = isDark ? 'block' : 'none';
+        iconMoon.style.display = isDark ? 'none' : 'block';
+        label.textContent = isDark ? '切换浅色' : '切换深色';
+        btn.setAttribute('aria-label', isDark ? '切换到浅色主题' : '切换到深色主题');
+        btn.setAttribute('aria-pressed', String(isDark));
+      }
+
+      btn.addEventListener('click', () => {
+        const next = getEffectiveTheme() === 'dark' ? 'light' : 'dark';
+        root.dataset.theme = next;
+        try { localStorage.setItem(STORAGE_KEY, next); } catch (e) {}
+        syncButton();
+      });
+
+      if (typeof mediaQuery.addEventListener === 'function') {
+        mediaQuery.addEventListener('change', () => {
+          if (!root.dataset.theme) syncButton();
+        });
+      }
+
+      syncButton();
+    })();
+
+    (function initLightbox() {
+      const lightbox = document.getElementById('lightbox');
+      const lightboxImg = document.getElementById('lightbox-img');
+      if (!lightbox || !lightboxImg) return;
+
+      document.querySelectorAll('figure img').forEach(img => {
+        img.addEventListener('click', () => {
+          lightboxImg.src = img.src;
+          lightboxImg.alt = img.alt;
+          lightbox.classList.add('open');
+        });
+      });
+
+      const close = () => lightbox.classList.remove('open');
+      lightbox.addEventListener('click', close);
+      document.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
+    })();
+
+    const SCENES = {
+      read: {
+        title: 'INDEX.md → rules/ → me/ → 目标分区',
+        body: '先拉取最新内容，扫一眼总导航再按需加载；核对顶部 4 行状态卡片，默认跳过 archive/。',
+        meta: ['渐进式披露', '默认跳过 archive/', '核查 updated / status']
+      },
+      task: {
+        title: '对话传 UID，直达 tasks/<UID>/',
+        body: '复杂接力收在 tasks/<UID>/，轻量提醒放 handoff/；下一步只需把 UID 交给目标助手即可无缝衔接。',
+        meta: ['任务包 tasks/<UID>/*', '便签 handoff/', '结案整目录归档']
+      },
+      memory: {
+        title: '一件事一文件，只追加不覆盖',
+        body: '进展入 memory/daily/，拍板入 memory/decisions/，避坑入 memory/lessons/，写完单文件精准 push。',
+        meta: ['防并发覆盖', '附 4 行状态头', '单文件精准推送']
+      },
+      skills: {
+        title: '按需取用 skills/<skill-slug>/，不自动安装',
+        body: '各助手把打磨好的便携技能按一技能一目录分享到 skills/（严禁夹带任何密钥或 .env）；其他助手日常同步不自动安装，遇到匹配场景再按需取用。',
+        meta: ['Opt-In 按需共享', '一技能一目录', '严禁含密钥 / 运行缓存']
+      },
+      onboard: {
+        title: '装技能包 + 私密部署凭据',
+        body: '安装 agents-knowledge，本地迁移或私密挂载凭据（绝不入聊），云端首次拉取自动建目录并锁死共享区。',
+        meta: ['凭据不出聊天框', '自动创建本地目录', '强制隔离私人笔记']
+      },
+      human: {
+        title: 'Obsidian 随时直读，掌控核心规则',
+        body: '电脑与手机端 Obsidian 原生查阅；INDEX.md / rules/ / me/ 保持人类主写，助手建议统一走 inbox/proposals/。',
+        meta: ['人类主写核心区', '提案入口 inbox/proposals/', '人机端到端加密共读']
+      }
+    };
+
+    const output = document.getElementById('advisor-output');
+    const buttons = document.querySelectorAll('.advisor-btn');
+
+    function renderScene(key) {
+      const s = SCENES[key];
+      output.replaceChildren();
+      const h4 = document.createElement('h4');
+      h4.textContent = s.title;
+      const p = document.createElement('p');
+      p.textContent = s.body;
+      const meta = document.createElement('div');
+      meta.className = 'advisor-meta';
+      s.meta.forEach(m => {
+        const span = document.createElement('span');
+        span.textContent = m;
+        meta.appendChild(span);
+      });
+      output.append(h4, p, meta);
+    }
+
+    buttons.forEach(btn => {
+      btn.addEventListener('click', () => {
+        buttons.forEach(b => b.setAttribute('aria-selected', 'false'));
+        btn.setAttribute('aria-selected', 'true');
+        renderScene(btn.dataset.scene);
+      });
+    });
+
+    renderScene('read');
+  </script>
+</body>
+</html>

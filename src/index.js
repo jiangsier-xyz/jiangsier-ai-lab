@@ -1,12 +1,10 @@
-// Mirrors the nginx routing of research.tongyi.cn for the static sections.
-// Add a section here when its pages are placed under public/<section>/.
+// Sections with pages under public/<section>/ get a trailing-slash 301.
 const SECTIONS = [
   'muse',
   'blender',
   'happy',
   'agents-knowledge',
   'voice-call',
-  'qwen-report-202612',
 ];
 
 export default {

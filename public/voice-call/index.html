@@ -1,0 +1,1109 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>随时电联你的 AI 秘书 · OpenClaw Voice Calling</title>
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('happy-guide-theme');
+        if (saved === 'light' || saved === 'dark') {
+          document.documentElement.dataset.theme = saved;
+        }
+      } catch (e) {}
+    })();
+  </script>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --app-surface: var(--color-background-primary, light-dark(#ffffff, #1c1c1e));
+      --app-raised: var(--color-background-secondary, light-dark(#f7f8fa, #252528));
+      --app-text: var(--color-text-primary, light-dark(#111827, #f3f4f6));
+      --app-muted: var(--color-text-secondary, light-dark(#4b5563, #a1a1aa));
+      --app-faint: var(--color-text-tertiary, light-dark(#6b7280, #71717a));
+      --app-border: var(--color-border-primary, light-dark(#e5e7eb, #303036));
+      --app-accent: var(--color-ring-primary, light-dark(#007aff, #0a84ff));
+      --app-accent-soft: color-mix(in srgb, var(--app-accent) 11%, var(--app-surface));
+      --app-code-bg: var(--happy-code-background, light-dark(#f6f8fa, #14171c));
+      --app-font: var(--font-sans, 'PingFang SC', 'Hiragino Sans GB', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif);
+      --app-mono: var(--font-mono, 'SF Mono', ui-monospace, Menlo, Monaco, monospace);
+    }
+
+    :root[data-theme="light"] {
+      color-scheme: light;
+      --app-surface: #ffffff;
+      --app-raised: #f7f8fa;
+      --app-text: #111827;
+      --app-muted: #4b5563;
+      --app-faint: #6b7280;
+      --app-border: #e5e7eb;
+      --app-accent: #007aff;
+      --app-code-bg: #f6f8fa;
+    }
+
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+      --app-surface: #1c1c1e;
+      --app-raised: #252528;
+      --app-text: #f3f4f6;
+      --app-muted: #a1a1aa;
+      --app-faint: #71717a;
+      --app-border: #303036;
+      --app-accent: #0a84ff;
+      --app-code-bg: #14171c;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--app-surface);
+      color: var(--app-text);
+      font-family: var(--app-font);
+      font-size: 15px;
+      line-height: 1.65;
+      font-synthesis: none;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .layout {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 40px 24px 80px;
+    }
+
+    header.doc-header {
+      padding-bottom: 24px;
+      border-bottom: 1px solid var(--app-border);
+      margin-bottom: 32px;
+    }
+
+    .header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+
+    .eyebrow {
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      color: var(--app-accent);
+    }
+
+    .theme-toggle {
+      appearance: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--app-border);
+      background: var(--app-raised);
+      color: var(--app-muted);
+      font-family: var(--app-font);
+      font-size: 12px;
+      font-weight: 500;
+      line-height: 1.2;
+      cursor: pointer;
+      transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
+    }
+
+    .theme-toggle:hover {
+      color: var(--app-accent);
+      border-color: var(--app-accent);
+      background: var(--app-accent-soft);
+    }
+
+    .theme-toggle:focus-visible {
+      outline: 2px solid var(--app-accent);
+      outline-offset: 2px;
+    }
+
+    .theme-toggle svg {
+      width: 14px;
+      height: 14px;
+      flex-shrink: 0;
+    }
+
+    h1 {
+      font-size: 28px;
+      line-height: 1.3;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      margin: 0 0 12px;
+    }
+
+    .lead {
+      font-size: 15px;
+      color: var(--app-muted);
+      margin: 0 0 18px;
+      max-width: 780px;
+    }
+
+    .lead-source {
+      display: block;
+      margin-top: 8px;
+      font-size: 13px;
+      color: var(--app-faint);
+    }
+
+    .lead-source a, section a, footer a {
+      color: var(--app-accent);
+      text-decoration: none;
+    }
+
+    .lead-source a {
+      word-break: break-all;
+    }
+
+    .lead-source a:hover, section a:hover, footer a:hover {
+      text-decoration: underline;
+    }
+
+    nav.toc {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    nav.toc a {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--app-muted);
+      text-decoration: none;
+      padding: 4px 10px;
+      border: 1px solid var(--app-border);
+      border-radius: 6px;
+      transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
+    }
+
+    nav.toc a:hover {
+      color: var(--app-accent);
+      border-color: var(--app-accent);
+      background: var(--app-accent-soft);
+    }
+
+    section {
+      margin-top: 38px;
+      padding-top: 26px;
+      border-top: 1px solid var(--app-border);
+    }
+
+    section:first-of-type {
+      margin-top: 0;
+      padding-top: 0;
+      border-top: none;
+    }
+
+    h2 {
+      font-size: 20px;
+      line-height: 1.35;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      margin: 0 0 10px;
+    }
+
+    h3 {
+      font-size: 15px;
+      line-height: 1.4;
+      font-weight: 600;
+      margin: 0 0 6px;
+    }
+
+    p {
+      margin: 0 0 12px;
+    }
+
+    .section-sub {
+      color: var(--app-muted);
+      margin: 0 0 18px;
+    }
+
+    .sub-heading {
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      color: var(--app-faint);
+      margin: 22px 0 10px;
+    }
+
+    /* Inline SVG Call Flow Diagram */
+    .flow-diagram {
+      margin: 20px 0 6px;
+      padding: 18px 20px;
+      border: 1px solid var(--app-border);
+      border-radius: 10px;
+      background: var(--app-raised);
+    }
+
+    .flow-diagram svg {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    .flow-caption {
+      margin-top: 10px;
+      font-size: 12px;
+      color: var(--app-faint);
+    }
+
+    .three-col {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px;
+      margin: 14px 0 6px;
+    }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+      margin: 10px 0 18px;
+    }
+
+    @media (max-width: 780px) {
+      .three-col { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 720px) {
+      .two-col { grid-template-columns: 1fr; }
+    }
+
+    .col-block {
+      border-top: 2px solid var(--app-border);
+      padding-top: 12px;
+    }
+
+    .col-block.primary {
+      border-top-color: var(--app-accent);
+    }
+
+    .col-block p:last-child {
+      margin-bottom: 0;
+    }
+
+    .option-card {
+      padding: 16px 18px;
+      border: 1px solid var(--app-border);
+      border-radius: 10px;
+      background: var(--app-raised);
+    }
+
+    .option-card.accent {
+      border-color: color-mix(in srgb, var(--app-accent) 45%, var(--app-border));
+    }
+
+    .option-card p {
+      font-size: 14px;
+      color: var(--app-muted);
+      margin: 0 0 8px;
+    }
+
+    .option-card ul {
+      margin: 0;
+      padding-left: 18px;
+      font-size: 13.5px;
+      color: var(--app-muted);
+    }
+
+    .option-card li {
+      margin-bottom: 5px;
+    }
+
+    .option-card li:last-child {
+      margin-bottom: 0;
+    }
+
+    .option-note {
+      margin-top: 10px;
+      padding-top: 9px;
+      border-top: 1px solid var(--app-border);
+      font-size: 12.5px;
+      color: var(--app-faint);
+    }
+
+    .pillar-stack {
+      border: 1px solid var(--app-border);
+      border-radius: 10px;
+      background: var(--app-raised);
+      overflow: hidden;
+      margin: 10px 0 4px;
+    }
+
+    .pillar-row {
+      display: grid;
+      grid-template-columns: 210px minmax(0, 1fr);
+      gap: 16px;
+      align-items: baseline;
+      padding: 15px 18px;
+      border-bottom: 1px solid var(--app-border);
+    }
+
+    .pillar-row:last-child {
+      border-bottom: none;
+    }
+
+    .pillar-head {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .pillar-layer {
+      font-family: var(--app-mono);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 5px;
+      background: var(--app-accent-soft);
+      color: var(--app-accent);
+      flex-shrink: 0;
+    }
+
+    .pillar-title {
+      font-size: 14.5px;
+      font-weight: 600;
+      color: var(--app-text);
+    }
+
+    .pillar-body {
+      font-size: 14px;
+      color: var(--app-muted);
+    }
+
+    .pillar-body p {
+      margin: 0 0 6px;
+    }
+
+    .pillar-body p:last-child {
+      margin-bottom: 0;
+    }
+
+    .pillar-hint {
+      font-size: 12.5px;
+      color: var(--app-faint);
+    }
+
+    .cfg-hint {
+      margin: -12px 2px 20px;
+    }
+
+    @media (max-width: 720px) {
+      .pillar-row {
+        grid-template-columns: 1fr;
+        gap: 8px;
+      }
+    }
+
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin: 12px 0 16px;
+    }
+
+    @media (max-width: 720px) {
+      .card-grid { grid-template-columns: 1fr; }
+    }
+
+    .mini-card {
+      padding: 13px 15px;
+      border: 1px solid var(--app-border);
+      border-radius: 8px;
+      background: var(--app-raised);
+    }
+
+    .mini-card p {
+      margin: 0;
+      font-size: 13.5px;
+      color: var(--app-muted);
+    }
+
+    .step-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 20px;
+      height: 20px;
+      border-radius: 999px;
+      background: var(--app-accent-soft);
+      color: var(--app-accent);
+      font-size: 11px;
+      font-weight: 600;
+      margin-right: 6px;
+      vertical-align: 1px;
+    }
+
+    .tag {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--app-surface);
+      color: var(--app-muted);
+      border: 1px solid var(--app-border);
+      margin-left: 6px;
+      vertical-align: middle;
+    }
+
+    .tag.accent {
+      background: var(--app-accent-soft);
+      color: var(--app-accent);
+      border-color: color-mix(in srgb, var(--app-accent) 30%, transparent);
+    }
+
+    pre {
+      margin: 10px 0 0;
+      padding: 12px 14px;
+      background: var(--app-code-bg);
+      border: 1px solid var(--app-border);
+      border-radius: 8px;
+      overflow-x: auto;
+      font-family: var(--app-mono);
+      font-size: 12.5px;
+      line-height: 1.55;
+    }
+
+    code {
+      font-family: var(--app-mono);
+      font-size: 0.88em;
+      background: var(--app-code-bg);
+      padding: 1px 5px;
+      border-radius: 4px;
+    }
+
+    pre code {
+      background: none;
+      padding: 0;
+      font-size: inherit;
+    }
+
+    .code-card {
+      margin: 12px 0 20px;
+      border: 1px solid var(--app-border);
+      border-radius: 10px;
+      background: var(--app-code-bg);
+      overflow: hidden;
+    }
+
+    .code-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 10px 14px;
+      background: var(--app-raised);
+      border-bottom: 1px solid var(--app-border);
+    }
+
+    .code-card pre {
+      margin: 0;
+      border: none;
+      border-radius: 0;
+      padding: 14px 16px;
+    }
+
+    .code-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .mini-btn {
+      appearance: none;
+      font-family: var(--app-font);
+      font-size: 12px;
+      font-weight: 500;
+      padding: 4px 10px;
+      border-radius: 6px;
+      border: 1px solid var(--app-border);
+      background: var(--app-surface);
+      color: var(--app-muted);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .mini-btn:hover {
+      border-color: var(--app-accent);
+      color: var(--app-accent);
+    }
+
+    .mini-btn[aria-selected="true"] {
+      background: var(--app-accent);
+      border-color: var(--app-accent);
+      color: #ffffff;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      margin: 10px 0 4px;
+      border: 1px solid var(--app-border);
+      border-radius: 8px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      line-height: 1.55;
+      min-width: 560px;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--app-border);
+      vertical-align: top;
+    }
+
+    th {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--app-muted);
+      background: var(--app-raised);
+    }
+
+    tr:last-child td { border-bottom: none; }
+
+    .advisor {
+      border: 1px solid var(--app-border);
+      border-radius: 10px;
+      padding: 18px;
+      background: var(--app-raised);
+      margin-top: 14px;
+    }
+
+    .advisor-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .advisor-btn {
+      appearance: none;
+      font-family: var(--app-font);
+      font-size: 13px;
+      font-weight: 500;
+      padding: 6px 12px;
+      border-radius: 6px;
+      border: 1px solid var(--app-border);
+      background: var(--app-surface);
+      color: var(--app-text);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .advisor-btn:hover {
+      border-color: var(--app-accent);
+    }
+
+    .advisor-btn[aria-selected="true"] {
+      background: var(--app-accent);
+      color: #ffffff;
+      border-color: var(--app-accent);
+    }
+
+    .advisor-panel {
+      background: var(--app-surface);
+      border: 1px solid var(--app-border);
+      border-radius: 8px;
+      padding: 14px 16px;
+      min-height: 126px;
+    }
+
+    .advisor-panel h4 {
+      margin: 0 0 6px;
+      font-size: 15px;
+      font-weight: 600;
+    }
+
+    .advisor-panel p {
+      margin: 0;
+      font-size: 14px;
+      color: var(--app-muted);
+    }
+
+    .advisor-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-size: 12px;
+      color: var(--app-faint);
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid var(--app-border);
+    }
+
+    .muted { color: var(--app-muted); }
+
+    footer {
+      margin-top: 44px;
+      padding-top: 16px;
+      border-top: 1px solid var(--app-border);
+      font-size: 12px;
+      color: var(--app-faint);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+  </style>
+</head>
+<body>
+  <div class="layout">
+    <header class="doc-header">
+      <div class="header-top">
+        <div class="eyebrow">OPENCLAW VOICE CALLING · REALTIME AI SECRETARY</div>
+        <button type="button" class="theme-toggle" id="theme-toggle" aria-label="切换浅色或深色主题">
+          <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+          </svg>
+          <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+          <span class="theme-toggle-label">切换深色</span>
+        </button>
+      </div>
+      <h1>随时电联你的 AI 秘书</h1>
+      <p class="lead">
+        <strong>无需安装任何 App</strong>，打一通普通电话即可实时接通你的 OpenClaw AI 秘书——既支持随时拨入求助，也支持重要日程与关键邮件主动来电提醒。
+      </p>
+      <nav class="toc" aria-label="目录">
+        <a href="#scenarios">1. 应用场景</a>
+        <a href="#setup">2. 账号与链路准备</a>
+        <a href="#config">3. OpenClaw 配置</a>
+        <a href="#troubleshooting">4. 常见问题排查</a>
+      </nav>
+    </header>
+
+    <section id="scenarios">
+      <h2>一、应用场景</h2>
+      <div class="three-col">
+        <div class="col-block primary">
+          <h3><span class="step-num">1</span>零门槛随时求助</h3>
+          <p class="muted">老人机、孩子电话手表无需装任何 App，直接拨号即可找 AI 秘书答疑解惑、自助处理事务。</p>
+        </div>
+        <div class="col-block">
+          <h3><span class="step-num">2</span>重要日程提前来电</h3>
+          <p class="muted">通话中可嘱咐秘书稍后回电，也可预设重要日程，到点前自动响铃提醒，告别错过会议。</p>
+        </div>
+        <div class="col-block">
+          <h3><span class="step-num">3</span>关键事件主动直呼</h3>
+          <p class="muted">当秘书监测到重要邮件或紧急事项时，直接电话呼叫本人，比静默弹窗更可靠。</p>
+        </div>
+      </div>
+
+      <div class="flow-diagram">
+        <svg viewBox="0 0 880 124" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="OpenClaw 语音通话三段链路示意图">
+          <defs>
+            <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="var(--app-accent)" />
+            </marker>
+          </defs>
+          <!-- Node 1 -->
+          <rect x="6" y="16" width="186" height="92" rx="10" fill="var(--app-surface)" stroke="var(--app-border)" stroke-width="1.2" />
+          <text x="99" y="47" text-anchor="middle" fill="var(--app-accent)" font-size="11" font-weight="600">主叫端</text>
+          <text x="99" y="70" text-anchor="middle" fill="var(--app-text)" font-size="14" font-weight="600">普通电话 / GV</text>
+          <text x="99" y="90" text-anchor="middle" fill="var(--app-faint)" font-size="11.5">手机 · 老人机 · 手表</text>
+
+          <line x1="198" y1="62" x2="238" y2="62" stroke="var(--app-accent)" stroke-width="1.6" marker-end="url(#arrow)" />
+
+          <!-- Node 2 -->
+          <rect x="244" y="16" width="186" height="92" rx="10" fill="var(--app-surface)" stroke="var(--app-border)" stroke-width="1.2" />
+          <text x="337" y="47" text-anchor="middle" fill="var(--app-accent)" font-size="11" font-weight="600">媒体网关</text>
+          <text x="337" y="70" text-anchor="middle" fill="var(--app-text)" font-size="14" font-weight="600">Twilio 虚拟号</text>
+          <text x="337" y="90" text-anchor="middle" fill="var(--app-faint)" font-size="11.5">接听来电 · 转发语音流</text>
+
+          <line x1="436" y1="62" x2="476" y2="62" stroke="var(--app-accent)" stroke-width="1.6" marker-end="url(#arrow)" />
+
+          <!-- Node 3 -->
+          <rect x="482" y="16" width="176" height="92" rx="10" fill="var(--app-accent-soft)" stroke="var(--app-accent)" stroke-width="1.4" />
+          <text x="570" y="47" text-anchor="middle" fill="var(--app-accent)" font-size="11" font-weight="600">核心调度</text>
+          <text x="570" y="70" text-anchor="middle" fill="var(--app-text)" font-size="14" font-weight="600">OpenClaw</text>
+          <text x="570" y="90" text-anchor="middle" fill="var(--app-muted)" font-size="11.5">voice-call 插件 · 记忆与工具</text>
+
+          <line x1="664" y1="62" x2="696" y2="62" stroke="var(--app-accent)" stroke-width="1.6" marker-end="url(#arrow)" />
+
+          <!-- Node 4 -->
+          <rect x="702" y="16" width="172" height="92" rx="10" fill="var(--app-surface)" stroke="var(--app-border)" stroke-width="1.2" />
+          <text x="788" y="47" text-anchor="middle" fill="var(--app-accent)" font-size="11" font-weight="600">实时语音大脑</text>
+          <text x="788" y="70" text-anchor="middle" fill="var(--app-text)" font-size="14" font-weight="600">Gemini / OpenAI</text>
+          <text x="788" y="90" text-anchor="middle" fill="var(--app-faint)" font-size="11.5">低延迟双工对话</text>
+        </svg>
+        <div class="flow-caption">完整通话链路：任意电话拨打 Twilio 美国号码 → Webhook 触发 OpenClaw → 实时语音模型自然对话并按需调用秘书能力。</div>
+      </div>
+    </section>
+
+    <section id="setup">
+      <h2>二、账号与链路准备</h2>
+      <p class="section-sub">配齐「主叫方式」「Twilio 号码」「实时语音 API」三环，就能让电话打进 OpenClaw。</p>
+
+      <div class="sub-heading">第 1 步 · 选择主叫方式（二选一）</div>
+      <div class="two-col">
+        <div class="option-card accent">
+          <h3>方案 A：Google Voice <span class="tag accent">低成本</span></h3>
+          <p>通过 Google Voice App 或网页端拨打 Twilio 美国号码。</p>
+          <ul>
+            <li>需干净美国住宅 IP + 真实美国实体卡号（用于接收首次认领验证码）。</li>
+            <li>登录 <code>voice.google.com</code> 选号并绑定验证。</li>
+            <li>按 2026 年 FCC 新规完成 <strong>KYC 身份认证</strong>（提交护照或美签证件）。</li>
+          </ul>
+          <div class="option-note">若缺少美区实体号或 KYC 条件，可通过合规渠道获取已激活 GV 号码，或直接选方案 B。</div>
+        </div>
+
+        <div class="option-card">
+          <h3>方案 B：国内运营商直拨 <span class="tag">最省心</span></h3>
+          <p>无需 Google Voice，移动 / 联通 / 电信开通国际长途即可直拨。</p>
+          <ul>
+            <li><strong>移动</strong>：中国移动 App 搜“国际漫游”开通，或致电 10086。</li>
+            <li><strong>联通</strong>：联通 App 国际业务自助开通，或发短信 <code>ktgym</code> 至 10010。</li>
+            <li><strong>电信</strong>：天翼生活 App 办理（部分套餐需预存话费）。</li>
+          </ul>
+          <div class="option-note">按 E.164 格式拨打 <code>+1XXXXXXXXXX</code> 或 <code>001XXXXXXXXXX</code>，约 0.49–0.99 元/分钟。</div>
+        </div>
+      </div>
+
+      <div class="sub-heading">第 2 &amp; 3 步 · 媒体网关与实时语音模型</div>
+      <div class="pillar-stack">
+        <div class="pillar-row">
+          <div class="pillar-head">
+            <span class="pillar-layer">网关</span>
+            <span class="pillar-title">Twilio 虚拟号</span>
+          </div>
+          <div class="pillar-body">
+            <p>访问 <code>twilio.com</code> 注册（支持 <code>+86</code> 手机验证），保存控制台的 <code>Account SID</code> 与 <code>Auth Token</code>；在 <strong>Buy a Number</strong> 购买美国本地 <code>Voice</code> 号码（避开 400 / Short Code），并将来电 <strong>A call comes in</strong> 设为 <code>Webhook (POST)</code> 指向 OpenClaw 公网地址。</p>
+            <p class="pillar-hint">提示：Trial 计划不支持外部 Webhook，Pay-as-you-go 需外币信用卡（部分双币卡可能触发风控）并可能需要证件 KYC；Twilio 限制向 +86 外呼，但主动拨入不受影响。</p>
+          </div>
+        </div>
+
+        <div class="pillar-row">
+          <div class="pillar-head">
+            <span class="pillar-layer">模型</span>
+            <span class="pillar-title">Gemini Live API</span>
+          </div>
+          <div class="pillar-body">
+            <p>使用美国节点访问 <code>aistudio.google.com</code> 创建 API Key（<code>AIzaSy...</code>），选用支持实时语音的 Live 系列模型（如 <code>gemini-4-live</code>，避开已下线的早期预览版）。</p>
+            <p class="pillar-hint">提示：Google AI Studio 需海外节点或代理访问；也可在配置中一键切换为 OpenAI Realtime 模型。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="config">
+      <h2>三、OpenClaw 插件安装与配置</h2>
+      <p class="section-sub">装插件、填配置、跑校验——三步即可拨通测试。</p>
+
+      <div class="sub-heading">1. 安装并启用 voice-call 插件</div>
+      <pre><code>openclaw plugins install @openclaw/voice-call
+openclaw plugins enable voice-call</code></pre>
+
+      <div class="sub-heading">2. 核心配置要点（<code>~/.openclaw/openclaw.json</code>）</div>
+      <div class="card-grid">
+        <div class="mini-card">
+          <h3>来电白名单保护</h3>
+          <p><code>inboundPolicy: "allowlist"</code> 配合 <code>allowFrom</code>，只接听你登记的手机号与 GV 号，防止陌生来电耗费额度。</p>
+        </div>
+        <div class="mini-card">
+          <h3>Webhook 地址严格一致</h3>
+          <p><code>publicUrl</code> 必须与 Twilio 后台填写的 Webhook URL <strong>一字不差</strong>（含结尾斜杠），否则签名校验会失败。</p>
+        </div>
+        <div class="mini-card">
+          <h3>按需调用秘书能力</h3>
+          <p><code>consultPolicy: "substantive"</code> 让寒暄直接秒回，查资料、算数据或调工具时才触发 OpenClaw 深度思考。</p>
+        </div>
+        <div class="mini-card">
+          <h3>自然停顿与收尾</h3>
+          <p><code>silenceDurationMs: 500</code> 判定说完即回应；对话结束自然道别即可，避免中途调用挂断指令截断尾音。</p>
+        </div>
+      </div>
+
+      <div class="code-card">
+        <div class="code-toolbar">
+          <div class="code-tabs" role="tablist" aria-label="实时语音模型配置">
+            <button type="button" class="mini-btn" role="tab" aria-selected="true" data-cfg="google">Gemini Live（完整配置）</button>
+            <button type="button" class="mini-btn" role="tab" aria-selected="false" data-cfg="openai">OpenAI Realtime（替换 realtime 段）</button>
+            <button type="button" class="mini-btn" role="tab" aria-selected="false" data-cfg="gptlive">GPT-Live（替换 realtime 段）</button>
+          </div>
+          <button type="button" class="mini-btn" id="copy-cfg">复制配置</button>
+        </div>
+        <pre><code id="cfg-code"></code></pre>
+      </div>
+      <p class="pillar-hint cfg-hint" id="cfg-hint" hidden>GPT-Live 是「前后端分离的现代架构」，把工具从语音模型里拆出去，摆脱对讲机式回合制，实现了真正的原生全双工。</p>
+
+      <div class="sub-heading">3. 三条高频运维命令</div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>命令</th>
+              <th>使用时机</th>
+              <th>作用</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>openclaw voicecall setup</code></td>
+              <td>改完配置后首跑</td>
+              <td>检查网络、监听端口及云厂商密钥格式是否就绪。</td>
+            </tr>
+            <tr>
+              <td><code>openclaw voicecall tail</code></td>
+              <td>拨号联调时</td>
+              <td>实时查看来电 POST 报文、鉴权与异常日志。</td>
+            </tr>
+            <tr>
+              <td><code>openclaw voicecall latency</code></td>
+              <td>通话测试后</td>
+              <td>分析从你说完到 AI 开口的端到端延迟分布。</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="troubleshooting">
+      <h2>四、常见问题速查</h2>
+      <p class="muted">点击遇到的现象，立刻定位原因与处理方式：</p>
+
+      <div class="advisor">
+        <div class="advisor-tabs" role="tablist" aria-label="故障现象">
+          <button class="advisor-btn" role="tab" aria-selected="true" data-scene="webhook">拨通提示“应用错误”并瞬间挂断</button>
+          <button class="advisor-btn" role="tab" aria-selected="false" data-scene="oom">接通后一直无声 / 报错 OOM</button>
+          <button class="advisor-btn" role="tab" aria-selected="false" data-scene="slow">说完话要等好几秒才回应</button>
+        </div>
+        <div class="advisor-panel" id="advisor-output" role="tabpanel"></div>
+      </div>
+    </section>
+
+    <footer>
+      <span>随时电联你的 AI 秘书 · OpenClaw Voice Calling</span>
+      <span>支持浅色 / 深色主题，默认跟随系统并支持手动切换</span>
+    </footer>
+  </div>
+
+  <script>
+    (function initThemeToggle() {
+      const STORAGE_KEY = 'happy-guide-theme';
+      const root = document.documentElement;
+      const btn = document.getElementById('theme-toggle');
+      if (!btn) return;
+      const iconSun = btn.querySelector('.icon-sun');
+      const iconMoon = btn.querySelector('.icon-moon');
+      const label = btn.querySelector('.theme-toggle-label');
+      const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
+
+      function getEffectiveTheme() {
+        const explicit = root.dataset.theme;
+        if (explicit === 'light' || explicit === 'dark') return explicit;
+        return mediaQuery.matches ? 'dark' : 'light';
+      }
+
+      function syncButton() {
+        const isDark = getEffectiveTheme() === 'dark';
+        iconSun.style.display = isDark ? 'block' : 'none';
+        iconMoon.style.display = isDark ? 'none' : 'block';
+        label.textContent = isDark ? '切换浅色' : '切换深色';
+        btn.setAttribute('aria-label', isDark ? '切换到浅色主题' : '切换到深色主题');
+        btn.setAttribute('aria-pressed', String(isDark));
+      }
+
+      btn.addEventListener('click', () => {
+        const next = getEffectiveTheme() === 'dark' ? 'light' : 'dark';
+        root.dataset.theme = next;
+        try { localStorage.setItem(STORAGE_KEY, next); } catch (e) {}
+        syncButton();
+      });
+
+      if (typeof mediaQuery.addEventListener === 'function') {
+        mediaQuery.addEventListener('change', () => {
+          if (!root.dataset.theme) syncButton();
+        });
+      }
+
+      syncButton();
+    })();
+
+    const CONFIGS = {
+      google: `{
+  "plugins": {
+    "entries": {
+      "voice-call": {
+        "enabled": true,
+        "agentId": "main",
+        "provider": "twilio",
+        "fromNumber": "\${TWILIO_PHONE_NUMBER}",
+        "sessionScope": "per-phone",
+        "publicUrl": "https://openclaw.yourdomain.com/voice/webhook",
+        "serve": {
+          "bind": "0.0.0.0",
+          "port": 3334,
+          "path": "/voice/webhook"
+        },
+        "twilio": {
+          "accountSid": "\${TWILIO_ACCOUNT_SID}",
+          "authToken": "\${TWILIO_AUTH_TOKEN}"
+        },
+        "inboundPolicy": "allowlist",
+        "allowFrom": [
+          "\${GOOGLE_VOICE_PHONE_NUMBER}",
+          "\${MOBILE_PHONE_NUMBER}"
+        ],
+        "inboundGreeting": "",
+        "responseModel": "modelstudio/qwen4-35b-a3b",
+        "streaming": {
+          "enabled": false
+        },
+        "realtime": {
+          "enabled": true,
+          "provider": "google",
+          "consultThinkingLevel": "low",
+          "consultFastMode": true,
+          "instructions": "You are a secretary. You are currently on a call with your boss. You are speaking Chinese. You MUST call openclaw_agent_consult whenever the caller asks a question that requires current information, facts, calculations, file access, memory recall, or any tool use. Only answer directly for simple greetings and short chitchat. NEVER call openclaw_end_call: when the conversation is over, speak your complete farewell sentence and stop talking; the system ends the call automatically after silence or when the caller hangs up. Calling openclaw_end_call cuts your audio mid-sentence.",
+          "toolPolicy": "owner",
+          "consultPolicy": "substantive",
+          "providers": {
+            "google": {
+              "apiKey": "\${GEMINI_API_KEY}",
+              "model": "gemini-4-live",
+              "voice": "Autonoe",
+              "silenceDurationMs": 500,
+              "startSensitivity": "high"
+            }
+          }
+        }
+      }
+    }
+  }
+}`,
+      openai: `"realtime": {
+  "enabled": true,
+  "provider": "openai",
+  "consultThinkingLevel": "low",
+  "consultFastMode": true,
+  "idleHangupMs": 60000,
+  "instructions": "You are a secretary. You are currently on a call with your boss. You are speaking Chinese. You MUST call openclaw_agent_consult whenever the caller asks a question that requires current information, facts, calculations, file access, memory recall, or any tool use. Only answer directly for simple greetings and short chitchat. NEVER call openclaw_end_call: when the conversation is over, speak your complete farewell sentence and stop talking; the system ends the call automatically after silence or when the caller hangs up. Calling openclaw_end_call cuts your audio mid-sentence.",
+  "toolPolicy": "owner",
+  "consultPolicy": "substantive",
+  "providers": {
+    "openai": {
+      "apiKey": "\${OPENAI_API_KEY}",
+      "model": "gpt-realtime-2.1",
+      "voice": "marin"
+    }
+  }
+}`,
+      gptlive: `"realtime": {
+  "enabled": true,
+  "provider": "openai",
+  "consultThinkingLevel": "low",
+  "consultFastMode": true,
+  "idleHangupMs": 60000,
+  "instructions": "You are a secretary. You are currently on a call with your boss. You are speaking Chinese. Whenever the caller asks anything that requires current information, facts, calculations, file access, schedules, memory recall, or any tool use, you MUST delegate to the agent and wait for its result — never answer such questions from your own memory. Only answer directly for simple greetings and short chitchat. Do not try to end the call with any tool: when the conversation is over, speak your complete farewell sentence and stop talking; the call ends automatically after silence or when the caller hangs up.",
+  "toolPolicy": "owner",
+  "consultPolicy": "substantive",
+  "providers": {
+    "openai": {
+      "apiKey": "\${OPENAI_API_KEY}",
+      "model": "gpt-live-1.2",
+      "voice": "marin"
+    }
+  }
+}`
+    };
+
+    (function initConfigSwitcher() {
+      const codeEl = document.getElementById('cfg-code');
+      const tabs = document.querySelectorAll('[data-cfg]');
+      const copyBtn = document.getElementById('copy-cfg');
+      const hintEl = document.getElementById('cfg-hint');
+      let current = 'google';
+
+      function render(key) {
+        current = key;
+        codeEl.textContent = CONFIGS[key];
+        hintEl.hidden = key !== 'gptlive';
+      }
+
+      tabs.forEach(t => {
+        t.addEventListener('click', () => {
+          tabs.forEach(x => x.setAttribute('aria-selected', 'false'));
+          t.setAttribute('aria-selected', 'true');
+          render(t.dataset.cfg);
+        });
+      });
+
+      copyBtn.addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(CONFIGS[current]);
+          copyBtn.textContent = '已复制';
+          setTimeout(() => { copyBtn.textContent = '复制配置'; }, 1500);
+        } catch (e) {
+          copyBtn.textContent = '请手动复制';
+          setTimeout(() => { copyBtn.textContent = '复制配置'; }, 1500);
+        }
+      });
+
+      render('google');
+    })();
+
+    const FAULTS = {
+      webhook: {
+        title: 'Webhook 签名校验失败（90% 新手首坑）',
+        body: 'Twilio 后台报 HTTP 500/403，且 openclaw voicecall tail 提示 Signature Verification Failed。核对 openclaw.json 中的 publicUrl 必须与 Twilio 控制台填写的 Webhook URL 一字不差（包括结尾有无斜杠），并确保反向代理正确透传原始请求信息。',
+        meta: ['高频原因：publicUrl 不一致', '排查命令：openclaw voicecall tail', '注意：检查末尾斜杠']
+      },
+      oom: {
+        title: '服务器内存不足导致实时音频中断',
+        body: 'Node.js 处理实时 PCM 音频帧开销较大。若宿主机内存仅 2GB 及以下，极易触发 OOM 崩溃导致通话无声，建议增加 Swap 分区或升级至更高内存规格。',
+        meta: ['常见现象：接通后静默无声', '排查方向：宿主机内存 / OOM 日志', '解决：加 Swap 或升配']
+      },
+      slow: {
+        title: 'consultPolicy 或静音检测阈值设置过严',
+        body: '确认 realtime.consultPolicy 为 substantive（而非每次开口都调工具的 always）；同时检查 silenceDurationMs，若调得过大（如 2000ms）会导致模型久等才开口，建议保持默认的 500ms。',
+        meta: ['推荐：consultPolicy = "substantive"', '推荐：silenceDurationMs = 500', '测速：openclaw voicecall latency']
+      }
+    };
+
+    const output = document.getElementById('advisor-output');
+    const buttons = document.querySelectorAll('.advisor-btn');
+
+    function renderFault(key) {
+      const s = FAULTS[key];
+      output.replaceChildren();
+      const h4 = document.createElement('h4');
+      h4.textContent = s.title;
+      const p = document.createElement('p');
+      p.textContent = s.body;
+      const meta = document.createElement('div');
+      meta.className = 'advisor-meta';
+      s.meta.forEach(m => {
+        const span = document.createElement('span');
+        span.textContent = m;
+        meta.appendChild(span);
+      });
+      output.append(h4, p, meta);
+    }
+
+    buttons.forEach(btn => {
+      btn.addEventListener('click', () => {
+        buttons.forEach(b => b.setAttribute('aria-selected', 'false'));
+        btn.setAttribute('aria-selected', 'true');
+        renderFault(btn.dataset.scene);
+      });
+    });
+
+    renderFault('webhook');
+  </script>
+</body>
+</html>

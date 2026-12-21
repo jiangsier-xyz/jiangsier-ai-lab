@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="description" content="围绕 X 原帖的 Blender、Three.js、p5.js、WebGL、Canvas、Manim 与 HTML/CSS/SVG，理解代码驱动视频的制作路线、运行环境、真实作品，以及 Agent 与 Skill 的分工。">
+  <title>用代码制作视频 · 技术调研</title>
+  <style>
+    :root{--ivory:#ffffff;--paper:#fcfbf7;--ink:#292a27;--text:#50514c;--muted:#777970;--line:#deded5;--amber:#ba650b;--amber-deep:#92500a;--amber-bright:#efa83f;--amber-soft:#fae9c9;--glass:rgba(255,255,255,.67);--radius:22px;--shadow:0 12px 38px rgba(74,60,32,.055),inset 0 1px 0 rgba(255,255,255,.95)}
+    *{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:100px}body{margin:0;background:var(--ivory);color:var(--text);font:16px/1.95 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;letter-spacing:.01em}button,a{-webkit-tap-highlight-color:transparent}a{color:var(--amber-deep);text-decoration-thickness:1px;text-underline-offset:4px}a:hover{color:#713d08}button{font:inherit;cursor:pointer}button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var(--amber-bright);outline-offset:5px}button:disabled{cursor:default}svg{display:block}::selection{background:#f1d39b;color:var(--ink)}
+    .skip{position:fixed;z-index:100;top:8px;left:12px;transform:translateY(-160%);padding:8px 16px;background:white;border-radius:8px}.skip:focus{transform:none}.progress{position:fixed;z-index:50;top:0;left:0;height:3px;width:0;background:linear-gradient(90deg,#eec47a,#ce7a14)}
+    .topbar{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.85);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-bottom:1px solid rgba(166,161,148,.2)}.topbar-inner{max-width:1220px;margin:auto;padding:15px 36px;display:flex;align-items:center;justify-content:space-between;gap:20px}.brand{display:flex;align-items:center;gap:12px;color:var(--ink);text-decoration:none;font-size:14px;font-weight:650;letter-spacing:.08em}.brand-mark{display:grid;place-items:center;width:32px;height:32px;border-radius:10px;background:linear-gradient(145deg,#fff6dd,#efbf71);border:1px solid rgba(255,255,255,.94);box-shadow:inset 0 1px 1px white,0 3px 9px #a5782320;color:#986013}.brand-en{font-size:10px;color:var(--muted);font-weight:450;letter-spacing:.14em;margin-left:2px}.top-actions{display:flex;align-items:center;gap:9px}.button{border:1px solid #dbd9cf;background:rgba(255,255,255,.5);border-radius:10px;padding:7px 13px;display:inline-flex;align-items:center;gap:7px;font-size:12px;line-height:1.6;text-decoration:none;color:var(--text);box-shadow:inset 0 1px 0 white;transition:background .2s,border-color .2s}.button:hover{background:white;color:var(--ink);border-color:#c5bda9}.button.amber{background:linear-gradient(135deg,#fff4db,#f4d393);border-color:#ebd5a8;color:#754609}.icon{width:15px;height:15px;flex-shrink:0;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+    .shell{max-width:1220px;margin:auto;padding:0 36px}.hero{padding:64px 0 48px;margin-left:215px;position:relative}.eyebrow{display:flex;flex-wrap:wrap;align-items:center;gap:12px;color:var(--muted);font-size:12px;letter-spacing:.05em;margin-bottom:20px}.pill{display:inline-flex;align-items:center;gap:7px;padding:3px 11px;border-radius:99px;background:linear-gradient(150deg,rgba(255,255,255,.88),rgba(248,225,179,.7));border:1px solid rgba(222,187,120,.5);color:#93601e;box-shadow:inset 0 1px 0 #fff;line-height:1.8}.pill::before{content:"";width:5px;height:5px;border-radius:50%;background:#c78226;box-shadow:0 0 0 3px #dea5481a}.hero h1{font-family:"Songti SC","Noto Serif CJK SC","STSong",serif;font-weight:650;font-size:clamp(36px,4.1vw,55px);color:var(--ink);line-height:1.38;letter-spacing:.015em;margin:0 0 14px}.hero-subtitle{font-size:21px;line-height:1.6;color:#686b62;margin:0 0 22px;font-weight:400}.hero-intro{font-size:16px;line-height:1.95;max-width:730px;margin:0;color:var(--text)}.hero-bottom{margin-top:28px;display:flex;align-items:center;gap:18px;font-size:12px;color:var(--muted)}.hero-bottom span+span{border-left:1px solid var(--line);padding-left:18px}
+    .layout{display:grid;grid-template-columns:175px minmax(0,1fr);gap:40px;align-items:start}.rail{position:sticky;top:108px;align-self:start;padding:8px 0 30px}.rail-title{font-size:10px;letter-spacing:.18em;color:#898b83;margin-bottom:15px;text-transform:uppercase}.toc{display:flex;flex-direction:column;gap:5px}.toc a{font-size:12px;line-height:1.7;display:flex;gap:11px;padding:9px 10px;border-radius:9px;text-decoration:none;color:var(--muted);border:1px solid transparent;transition:all .16s}.toc a span{font-size:10px;font-variant-numeric:tabular-nums;color:#96988f;min-width:17px;padding-top:2px}.toc a:hover{background:#ffffff80;color:var(--ink)}.toc a.active{color:var(--amber-deep);background:linear-gradient(120deg,#fff9ec,#f7e6c7a8);border-color:#e8d3ab;box-shadow:inset 0 1px 0 #fff}.toc a.active span{color:var(--amber)}.rail-note{font-size:11px;color:#86887e;line-height:1.9;margin:25px 10px 0;padding-top:19px;border-top:1px solid var(--line)}
+    main{min-width:0}section{padding:6px 0 40px;margin-bottom:25px;border-bottom:1px solid var(--line)}.section-head{display:flex;align-items:center;gap:11px;margin-bottom:21px}.section-no{width:30px;height:30px;display:grid;place-items:center;font-size:11px;font-weight:600;border:1px solid #ead5af;border-radius:10px;color:var(--amber);background:linear-gradient(140deg,#fffdf7,#f6e6c6);box-shadow:inset 0 1px 0 white;flex-shrink:0}h2{margin:0;color:var(--ink);font-size:24px;font-weight:620;line-height:1.5;letter-spacing:.015em}h3{font-size:18px;line-height:1.65;margin:26px 0 10px;color:#3c3e37;font-weight:620}p{margin:0 0 17px}strong{font-weight:630;color:#3b3d36}.lead{font-size:17px;color:#454740}.small{font-size:13px;color:var(--muted);line-height:1.85}.note{padding:15px 19px;border-left:3px solid #d3a259;border-radius:0 12px 12px 0;background:linear-gradient(100deg,#f4ebd78c,#ffffff45);font-size:13px;line-height:1.9;color:#727166;margin:20px 0}.note p:last-child{margin-bottom:0}.glass{background:linear-gradient(135deg,rgba(255,255,255,.85),rgba(255,251,239,.55));border:1px solid rgba(255,255,255,.95);box-shadow:var(--shadow);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-radius:var(--radius)}
+    .pipeline{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:24px 0 25px;padding:17px}.pipeline-item{position:relative;padding:14px 14px 12px;background:rgba(255,255,255,.5);border:1px solid #e9e4d8;border-radius:13px}.pipeline-item b{display:block;font-size:14px;font-weight:600;color:#44473e;margin:6px 0 4px}.pipeline-item small{display:block;color:#858579;font-size:11px;line-height:1.7}.step-num{font-size:10px;color:#a57531;letter-spacing:.08em}.pipeline-item:nth-child(3),.pipeline-item:nth-child(4){background:linear-gradient(130deg,#fff9eb,#f9eacb);border-color:#ead6ab}.pipeline-caption{font-size:12px;color:var(--muted);margin-top:-10px;margin-bottom:25px;text-align:center}
+    .media-intro{margin-bottom:20px}.gallery{display:grid;grid-template-columns:1fr 1fr;gap:17px;margin-top:21px}.video-card{overflow:hidden;min-width:0;border:1px solid #e2dfd4;background:linear-gradient(145deg,#ffffffd9,#fdfaf2b3);border-radius:18px;box-shadow:0 7px 20px #54452e06,inset 0 1px 0 white}.video-card.featured{grid-column:1/-1}.poster{position:relative;display:block;aspect-ratio:16/9;background:#222421;overflow:hidden;text-decoration:none}.poster img{width:100%;height:100%;object-fit:cover;display:block;opacity:.9;transition:transform .5s,opacity .3s}.poster:hover img{transform:scale(1.025);opacity:1}.poster::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#11151078,transparent 55%);pointer-events:none}.play-circle{position:absolute;z-index:1;left:50%;top:50%;transform:translate(-50%,-50%);width:51px;height:51px;display:grid;place-items:center;border:1px solid #fff9;border-radius:50%;background:rgba(255,255,255,.23);backdrop-filter:blur(12px);color:white;box-shadow:0 3px 20px #0002}.play-circle svg{width:16px;height:18px;margin-left:3px;fill:currentColor}.poster-tag{position:absolute;z-index:1;bottom:13px;left:14px;color:white;font-size:10px;letter-spacing:.06em;background:#181b177d;border:1px solid #ffffff35;border-radius:5px;padding:2px 7px;backdrop-filter:blur(10px)}.poster-open{position:absolute;right:14px;bottom:14px;z-index:1;color:#fffc;font-size:10px}.card-body{padding:19px 21px 20px}.card-kicker{font-size:10px;letter-spacing:.08em;color:#9a712e;display:flex;justify-content:space-between;gap:15px}.card-body h3{margin:6px 0 7px;font-size:17px;line-height:1.6}.card-body p{font-size:13px;line-height:1.85;margin-bottom:10px}.card-body .byline{font-size:11px;color:#85867c;margin-bottom:13px}.card-links{display:flex;flex-wrap:wrap;gap:10px 16px;margin-top:14px;font-size:11px}.card-links a{text-decoration:none;border-bottom:1px solid #d8bf93}.card-warning{font-size:11px!important;color:#818277}.featured-inner{display:grid;grid-template-columns:1.05fr 1fr;align-items:center}.featured-media{padding:20px 0 20px 20px}.featured .card-body{padding:23px}.featured-media .poster{border-radius:11px}.featured .video-box{aspect-ratio:16/9;background:#161815;border-radius:11px;overflow:hidden;position:relative}.featured video{width:100%;height:100%;display:block;background:#171917;object-fit:contain}.video-start{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;border:0;color:white;background:linear-gradient(0deg,#0d100dd9,#16191616);font-size:12px;letter-spacing:.03em}.video-start .play-circle{position:static;transform:none;background:#efb44b5c;border-color:#f9d592}.video-start:hover{background:#171d1778}.video-start.hidden{display:none}.media-note{margin:10px 0 0;font-size:10px;color:#87877c;line-height:1.8}.media-status{display:none;color:#8c651e;font-size:11px;line-height:1.8;margin-top:8px}.media-status.visible{display:block}.supplement{margin-top:22px}.supplement h3{font-size:16px}.demo-grid{display:grid;grid-template-columns:1fr 1fr;gap:13px}.demo{padding:18px;border:1px solid #e3dfd2;border-radius:14px;background:#ffffff65}.demo .demo-type{font-size:10px;color:#94816a;letter-spacing:.07em}.demo h4{font-size:15px;color:#44483d;margin:5px 0 8px}.demo p{font-size:12px;line-height:1.85;margin-bottom:9px}.demo a{font-size:11px}
+    .table-wrap{overflow:auto;margin:23px 0;border:1px solid #dfddcf;border-radius:16px;background:rgba(255,255,255,.42);box-shadow:inset 0 1px 0 #fff}table{width:100%;border-collapse:collapse;font-size:13px;line-height:1.85;text-align:left}th{background:linear-gradient(110deg,#f4ead2,#faf5e8);color:#6e6047;font-size:11px;font-weight:600;letter-spacing:.04em;padding:14px 17px;border-bottom:1px solid #ddd5c2}td{padding:16px 17px;vertical-align:top;border-bottom:1px solid #e5e3da}tr:last-child td{border-bottom:0}td:first-child{color:#45493e;font-weight:550;min-width:130px}td:nth-child(2){min-width:145px}td p{margin:0}td small{font-size:11px;color:#85867c}code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.85em;border-radius:4px;background:#efeee6;padding:2px 5px;color:#716047;overflow-wrap:anywhere}.env-intro{margin:0 0 20px}.env-row{display:grid;grid-template-columns:112px 1fr;gap:20px;border-top:1px solid var(--line);padding:24px 0 6px}.env-label{color:#8f642b;font-size:12px;line-height:1.8;padding-top:2px}.env-label span{display:block;color:#8b8d81;font-size:10px;letter-spacing:.03em;margin-top:3px}.env-content h3{margin:0 0 10px;font-size:17px}.env-content p{font-size:14px;line-height:1.95}.callout{margin:24px 0;padding:22px 25px;background:linear-gradient(125deg,#fffaf0ed,#f5e3bf91);border:1px solid #e8d3a9;border-radius:17px;box-shadow:inset 0 1px 0 #fff,0 5px 20px #86642004}.callout h3{font-size:16px;margin:0 0 8px;color:#705530}.callout p{font-size:14px;margin-bottom:0;color:#6b695f}.compare-tags{display:flex;flex-wrap:wrap;gap:6px;margin:20px 0 23px}.tech-tag{padding:4px 10px;border-radius:7px;font-size:11px;color:#727267;background:#fff9;border:1px solid #e0ddd1;box-shadow:inset 0 1px 0 white}.checkpoints{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin:22px 0}.checkpoint{border:1px solid #e3d9c4;border-radius:12px;padding:13px 10px;background:linear-gradient(135deg,#fffaf0,#f5eddc80)}.checkpoint span{display:block;font-size:10px;color:#aa8551}.checkpoint strong{display:block;font-size:12px;margin-top:4px;color:#696250}.roles{padding:8px 23px;margin:25px 0}.role{display:grid;grid-template-columns:130px 1fr;gap:20px;padding:20px 0;border-bottom:1px solid #e2ddd1}.role:last-child{border:0}.role b{font-size:14px;color:#8e642a;line-height:1.7}.role b small{display:block;font-size:10px;color:#929084;font-weight:400}.role p{font-size:13px;line-height:1.9;margin:0}.conclusion{padding:29px 30px;margin-top:25px;position:relative;overflow:hidden}.conclusion::after{content:"";position:absolute;width:140px;height:140px;right:-65px;top:-60px;border-radius:50%;background:radial-gradient(circle,#f6d9978c,transparent 70%);pointer-events:none}.conclusion p:last-child{margin-bottom:0}.conclusion-title{font-size:12px;color:#93672e;letter-spacing:.07em;margin-bottom:12px}
+    .glossary{display:grid;grid-template-columns:1fr 1fr;gap:15px 30px;margin-top:6px}.gloss-item{padding:13px 16px;border:1px solid #e6e2d6;border-radius:13px;background:linear-gradient(140deg,#ffffffb8,#fdfaf28c);box-shadow:inset 0 1px 0 #fff}.glossary dt{font-size:13px;font-weight:620;color:#8e642a;line-height:1.7}.glossary dd{margin:4px 0 0;font-size:12px;line-height:1.9;color:#5b5c55}
+    .sources{font-size:12px;line-height:1.9}.sources h3{font-size:14px;margin-top:22px}.source-list{padding:0;list-style:none;margin:15px 0}.source-list li{display:grid;grid-template-columns:26px 1fr;gap:6px;border-bottom:1px solid #e4e2d9;padding:10px 0}.source-list li:last-child{border-bottom:0}.source-list .ref-id{font-size:10px;color:#99998d}.source-list a{text-decoration:none;color:#70664f;overflow-wrap:anywhere}.source-list a:hover{text-decoration:underline}.source-list small{display:block;color:#8a8b80;font-size:10px;margin-top:2px}.scope{font-size:12px;color:#7d7e73;line-height:1.95;margin-top:20px}.footer{margin-left:215px;display:flex;justify-content:space-between;gap:20px;font-size:10px;letter-spacing:.035em;color:#95978a;padding:4px 0 34px}.footer a{text-decoration:none;color:#807658}
+    @media(min-width:1500px){.shell,.topbar-inner{max-width:1300px}.layout{grid-template-columns:185px minmax(0,1fr);gap:50px}.hero,.footer{margin-left:235px}.hero{padding-top:76px}.hero-intro{max-width:760px}}
+    @media(max-width:1020px){.shell,.topbar-inner{padding-left:26px;padding-right:26px}.layout{grid-template-columns:140px minmax(0,1fr);gap:27px}.hero,.footer{margin-left:167px}.hero h1{font-size:43px}.hero-subtitle{font-size:18px}.toc a{padding-left:6px;gap:7px;font-size:11px}.featured-inner{grid-template-columns:1fr}.featured-media{padding:18px 18px 0}.featured .card-body{padding:20px}.hero{padding-top:47px}}
+    @media(max-width:760px){html{scroll-padding-top:84px}.topbar-inner{padding:12px 20px}.brand-en{display:none}.brand{font-size:12px;gap:9px}.brand-mark{width:29px;height:29px}.button{font-size:11px;padding:6px 10px}.top-actions{gap:6px}.print-label{display:none}.shell{padding:0 22px}.hero,.footer{margin-left:0}.hero{padding:38px 0 28px}.hero h1{font-size:39px}.hero-subtitle{font-size:18px;margin-bottom:18px}.hero-intro{font-size:15px}.eyebrow{font-size:11px;margin-bottom:17px}.hero-bottom{font-size:10px;gap:12px;margin-top:21px}.hero-bottom span+span{padding-left:12px}.layout{display:block}.rail{position:static;padding:0 0 25px}.rail-title,.rail-note{display:none}.toc{display:flex;flex-direction:row;flex-wrap:wrap;gap:5px}.toc a{font-size:11px;padding:5px 9px;background:#ffffff57;border:1px solid #e4dfd2;gap:5px}.toc a span{font-size:9px;min-width:13px;padding-top:1px}.section-head{margin-bottom:18px;gap:9px}h2{font-size:21px}.section-no{width:27px;height:27px;border-radius:8px;font-size:10px}section{padding-bottom:30px;margin-bottom:26px}p{font-size:15px;margin-bottom:15px}.lead{font-size:16px}.pipeline{padding:10px;gap:7px;border-radius:17px}.pipeline-item{padding:11px 10px}.pipeline-item b{font-size:12px}.pipeline-item small{font-size:10px}.step-num{font-size:9px}.pipeline-caption{font-size:10px}.gallery{gap:13px}.card-body{padding:16px}.card-body h3{font-size:16px}.card-body p{font-size:12px}.card-kicker{font-size:9px}.card-body .byline{font-size:10px}.table-wrap{margin:19px 0}table{min-width:625px;font-size:12px}th,td{padding:13px 14px}.env-row{grid-template-columns:86px 1fr;gap:14px;padding-top:20px}.env-label{font-size:11px}.env-label span{font-size:9px}.env-content h3{font-size:16px}.env-content p{font-size:14px}.role{grid-template-columns:98px 1fr;gap:14px}.roles{padding:6px 17px}.role b{font-size:13px}.role p{font-size:12px}.checkpoints{gap:6px}.checkpoint{padding:10px 8px}.checkpoint strong{font-size:11px}.checkpoint span{font-size:9px}.footer{padding-bottom:25px}.note{padding:13px 15px;font-size:12px}.conclusion{padding:23px}.sources p{font-size:12px}.glossary{grid-template-columns:1fr}.gloss-item{padding:12px 14px}}
+    @media(max-width:480px){.topbar-inner{padding:11px 17px}.shell{padding:0 19px}.hero h1{font-size:35px}.hero-subtitle{font-size:16px}.brand{letter-spacing:.03em}.top-actions .button{gap:5px;padding:6px 8px}.top-actions .icon{width:13px;height:13px}.gallery,.demo-grid{grid-template-columns:1fr}.video-card.featured{grid-column:auto}.featured-media{padding:14px 14px 0}.featured .card-body{padding:18px}.pipeline{grid-template-columns:repeat(2,1fr)}.pipeline-item b{font-size:13px}.pipeline-item small{font-size:10px}.pipeline-caption{text-align:left;line-height:1.7}.hero-bottom{flex-wrap:wrap;gap:8px 12px}.env-row{display:block}.env-label{font-size:10px;margin-bottom:10px;display:flex;gap:8px;align-items:center}.env-label span{margin:0}.role{grid-template-columns:83px 1fr;gap:12px}.checkpoints{grid-template-columns:repeat(2,1fr)}.checkpoint strong{font-size:12px}.hero{padding-top:31px}.callout{padding:19px}.footer{flex-wrap:wrap;gap:4px}.poster img{opacity:.95}}
+    @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition:none!important;animation:none!important}}
+    @media print{body{background:white;color:#222;font-size:11pt;line-height:1.7}.topbar,.rail,.progress,.skip,.video-start{display:none!important}.shell{max-width:none;padding:0}.hero,.footer{margin-left:0}.hero{padding:0 0 20px}.hero h1{font-size:30pt}.hero-intro{max-width:none}.layout{display:block}.glass,.video-card,.callout{box-shadow:none;backdrop-filter:none;background:#fff;border:1px solid #ddd}.gallery{gap:14px}.video-card{break-inside:avoid}.poster{max-height:180px}.featured-media{display:none}.featured-inner{display:block}.card-body{padding:14px}.sources a::after{content:" (" attr(href) ")";font-size:8pt;overflow-wrap:anywhere}section{padding-bottom:15px;margin-bottom:18px}.section-head{break-after:avoid}p{orphans:3;widows:3}.table-wrap{overflow:visible}table{min-width:0;font-size:10pt}.note,.callout,.roles,.conclusion{break-inside:avoid}.footer{padding-bottom:0}a{color:inherit}}
+  </style>
+</head>
+<body>
+  <a class="skip" href="#main">跳到正文</a>
+  <div class="progress" id="reading-progress" aria-hidden="true"></div>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="#top" aria-label="返回报告开头"><span class="brand-mark" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M5 4h14v16H5zM9 8h6M9 12h6M9 16h3"/></svg></span>技术观察 <span class="brand-en">FIELD NOTES</span></a>
+      <div class="top-actions">
+        <a class="button amber" href="用代码制作视频-调研报告.md" download><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M5 16v4h14v-4"/></svg>下载文档</a>
+        <button class="button" type="button" id="print-button" aria-label="打印或保存为 PDF"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 8V3h10v5M7 17H4V9h16v8h-3M7 14h10v7H7z"/></svg><span class="print-label">打印 / PDF</span></button>
+      </div>
+    </div>
+  </header>
+  <div class="shell" id="top">
+    <header class="hero">
+      <div class="eyebrow"><span class="pill">调研报告</span><time datetime="2026-10-30">2026.10.30</time><span>图形技术 × 视频制作</span></div>
+      <h1>用代码制作视频</h1>
+      <p class="hero-subtitle">技术路线、作品案例与落地方式</p>
+      <p class="hero-intro">让语言模型把想法写成代码，再让图形引擎把代码变成画面。从三维产品、数学动画到有配音的科普视频，这条路线的价值，在于画面可以被理解、被控制，也能被有针对性地修改。</p>
+      <p class="small" style="margin-top:16px">调研起因：<a href="https://x.com/theEarlyPanda/status/2115664929164321064?s=46" target="_blank" rel="noopener noreferrer">早起的大熊猫在 X 上的帖子 ↗</a>——帖中列出八类图形技术，称模型做出的惊艳视频由这些技术组合编排演变而来；本文以这份清单为起点，依次弄清每类技术负责什么画面、执行环境要准备什么、实际动手从哪里开始。</p>
+      <div class="hero-bottom"><span>从真实作品看技术选择</span><span>运行环境与制作流程</span><span>Agent / Skill 的分工</span></div>
+    </header>
+    <div class="layout">
+      <aside class="rail" aria-label="文章目录">
+        <div class="rail-title">IN THIS REPORT</div>
+        <nav class="toc">
+          <a href="#route" class="active"><span>01</span>制作路线</a>
+          <a href="#examples"><span>02</span>观看作品</a>
+          <a href="#toolkit"><span>03</span>按画面选工具</a>
+          <a href="#environment"><span>04</span>运行环境</a>
+          <a href="#agent"><span>05</span>Agent 与 Skill</a>
+          <a href="#recommendation"><span>06</span>从哪里开始</a>
+          <a href="#references"><span>07</span>开源参考</a>
+          <a href="#glossary"><span>08</span>名词解释</a>
+          <a href="#sources"><span>↗</span>阅读范围与来源</a>
+        </nav>
+        <p class="rail-note">不是把软件清单全部装上，<br>而是先想清楚要做什么画面。</p>
+      </aside>
+      <main id="main">
+        <section id="route" aria-labelledby="route-title">
+          <div class="section-head"><span class="section-no">01</span><h2 id="route-title">由模型组织，由引擎渲染</h2></div>
+          <p class="lead">Blender、Three.js、p5.js、WebGL、Canvas、Manim，以及 HTML/CSS/SVG，看起来像一长串技术栈，其实是一组可以按画面需求选用的工具。</p>
+          <p>它们并不需要同时上场，也不都处在同一层：Blender 是完整的三维创作软件，Three.js 和 p5.js 是 JavaScript 库，WebGL、Canvas 和 SVG 则是浏览器提供的绘图能力。</p>
+          <p>把这些工具放在一起，最有意思的变化不是“软件突然会生成视频了”，而是语言模型可以把人的想法翻译成可执行的场景和动画代码。过去需要手工完成的部分操作，现在可以由模型编程、调用工具，再根据预览结果逐步修改。</p>
+          <div class="pipeline glass" aria-label="视频制作的六个环节">
+            <div class="pipeline-item"><span class="step-num">STEP 01</span><b>需求与参考</b><small>内容、观众、风格</small></div>
+            <div class="pipeline-item"><span class="step-num">STEP 02</span><b>内容与分镜</b><small>故事、节奏、镜头</small></div>
+            <div class="pipeline-item"><span class="step-num">STEP 03</span><b>场景与动画代码</b><small>模型编程与工具调用</small></div>
+            <div class="pipeline-item"><span class="step-num">STEP 04</span><b>引擎渲染画面</b><small>Blender / 浏览器 / Manim</small></div>
+            <div class="pipeline-item"><span class="step-num">STEP 05</span><b>音画与视频合成</b><small>配音、字幕、时间轴</small></div>
+            <div class="pipeline-item"><span class="step-num">STEP 06</span><b>预览与修改</b><small>审看后返回对应环节</small></div>
+          </div>
+          <p class="pipeline-caption">模型负责理解、规划与编程；图形引擎和媒体工具负责真正输出画面与声音。</p>
+          <p>帖子里提到的 Opus，主要处在组织与编程一侧：理解需求、写解说词和分镜、选择工具、生成 Python 或 JavaScript 代码、运行渲染任务、读取报错，以及根据预览修改实现。换用其他主力模型，流程同样成立。</p>
+          <p>这里的“编排”指流程调度。模型可以写旁白，旁白要变成配音，还要接 TTS 服务、语音模型或已有录音。若模型通过云端 API 使用，渲染机器上不用装它的模型权重。</p>
+          <h3>和文生视频相比，可控性来自规则</h3>
+          <p>广义上，这当然是在用 AI 制作视频；从实现方式看，更准确的称呼是<strong>“AI 辅助的程序化动画与图形渲染”</strong>。它先建立对象、布局、材质、光线、运动和时间的规则，再把规则变成画面，而不是直接让视频模型根据文字或图片生成影像。</p>
+          <p>数字写错了，可以修改文字；镜头太快，可以调整时间；产品颜色不对，可以替换材质。它通常更便于做有针对性的修改，但前提是代码、资源和时间轴被妥善组织。遇到人物表演、自然场景或复杂写实动作时，单靠临时生成代码往往并不省事，可能还需要现成模型、绑定、动作素材，或者其他视频制作路线。</p>
+        </section>
+
+        <section id="examples" aria-labelledby="examples-title">
+          <div class="section-head"><span class="section-no">02</span><h2 id="examples-title">先看作品，再理解工具</h2></div>
+          <p class="media-intro">下面选了两部成片和两组浏览器图形演示，分别观察三维渲染中的光线与镜头、数学动画里的抽象关系，以及实时图形中的海面和手绘笔触。</p>
+          <div class="note">以下作品均出自各技术的官方或作者页面，用来看对应工具能做到的画面。Blender 短片由专业团队制作，代表工具能达到的画面水准。</div>
+          <div class="gallery">
+            <article class="video-card">
+              <a class="poster" href="https://www.youtube.com/watch?v=UXqq0ZvbOnk" target="_blank" rel="noopener noreferrer" aria-label="在 YouTube 观看 Blender Studio 的 CHARGE">
+                <img src="https://i.ytimg.com/vi/UXqq0ZvbOnk/hqdefault.jpg" alt="CHARGE 官方视频封面" loading="lazy" width="480" height="360">
+                <span class="play-circle" aria-hidden="true"><svg viewBox="0 0 18 20"><path d="M2 1.5v17l14-8.5z"/></svg></span><span class="poster-tag">BLENDER · 三维成片</span><span class="poster-open">YouTube ↗</span>
+              </a>
+              <div class="card-body"><div class="card-kicker"><span>01 / 光线、材质与镜头</span><span>视频</span></div><h3>CHARGE</h3><p class="byline">Blender Studio · 官方开放电影</p><p>看三维场景的材质、灯光、角色动作和镜头调度。它适合帮助理解产品 CG、游戏宣传片和三维短片需要哪些能力，而不只是看模型能否画出一个物体。</p><p class="card-warning">整片由 Blender 专业团队制作。</p><div class="card-links"><a href="https://www.youtube.com/watch?v=UXqq0ZvbOnk" target="_blank" rel="noopener noreferrer">观看成片 ↗</a><a href="https://studio.blender.org/projects/charge/" target="_blank" rel="noopener noreferrer">官方项目与技术来源 ↗</a></div></div>
+            </article>
+            <article class="video-card">
+              <a class="poster" href="https://www.youtube.com/watch?v=eMlx5fFNoYc" target="_blank" rel="noopener noreferrer" aria-label="在 YouTube 观看 3Blue1Brown 的注意力机制讲解">
+                <img src="https://i.ytimg.com/vi/eMlx5fFNoYc/hqdefault.jpg" alt="Attention in transformers, step-by-step 官方视频封面" loading="lazy" width="480" height="360">
+                <span class="play-circle" aria-hidden="true"><svg viewBox="0 0 18 20"><path d="M2 1.5v17l14-8.5z"/></svg></span><span class="poster-tag">MANIMGL · 数学动画</span><span class="poster-open">YouTube ↗</span>
+              </a>
+              <div class="card-body"><div class="card-kicker"><span>02 / 把抽象关系画出来</span><span>视频</span></div><h3>Attention in transformers</h3><p class="byline">Grant Sanderson / 3Blue1Brown</p><p>用向量、矩阵、公式和连续变换解释注意力机制。重点不只是公式排得好看，而是画面里的对象和解说能一起推进，让观众看见计算过程。</p><p class="card-warning">源码属于 3b1b 自己维护的 ManimGL，与 Manim Community 是两条独立的代码线。</p><div class="card-links"><a href="https://www.youtube.com/watch?v=eMlx5fFNoYc" target="_blank" rel="noopener noreferrer">观看成片 ↗</a><a href="https://www.3blue1brown.com/lessons/attention/" target="_blank" rel="noopener noreferrer">官方课程 ↗</a><a href="https://github.com/3b1b/videos/blob/master/_2024/transformers/attention.py" target="_blank" rel="noopener noreferrer">动画源码 ↗</a></div></div>
+            </article>
+          </div>
+          <div class="supplement">
+            <h3>再看两组实时图形演示</h3>
+            <p class="small">它们能展示浏览器画面的能力，但没有包装成一部完整视频。这里单独列出，不和上面的成片混在一起。</p>
+            <div class="demo-grid">
+              <article class="demo"><span class="demo-type">THREE.JS / WEBGL · 实时交互，非预渲染视频</span><h4>Ocean：海面与天空</h4><p>官方代码直接使用 WebGLRenderer、Water 和 Sky，呈现海面、反射和镜头变化。适合理解网页三维、氛围背景与着色器画面。</p><div class="card-links"><a href="https://threejs.org/examples/webgl_shaders_ocean.html" target="_blank" rel="noopener noreferrer">打开实时演示 ↗</a><a href="https://github.com/mrdoob/three.js/blob/dev/examples/webgl_shaders_ocean.html" target="_blank" rel="noopener noreferrer">查看官方源码 ↗</a></div></article>
+              <article class="demo"><span class="demo-type">P5.JS / P5.BRUSH · GIF 与代码，非完整成片</span><h4>Teaser：程序化的手绘笔触</h4><p>观察铅笔、水彩和笔触质感怎样由程序绘制。适合艺术动画、手绘风片头和插画动效；官方同时提供动态 GIF 与可运行代码。</p><div class="card-links"><a href="https://raw.githubusercontent.com/acamposuribe/p5.brush/main/images/p5brush.gif" target="_blank" rel="noopener noreferrer">观看动态 GIF ↗</a><a href="https://editor.p5js.org/acamposuribe/sketches/bkb_CyJyi" target="_blank" rel="noopener noreferrer">运行与查看代码 ↗</a><a href="https://github.com/acamposuribe/p5.brush" target="_blank" rel="noopener noreferrer">官方仓库 ↗</a></div></article>
+            </div>
+            <p class="small" style="margin-top:15px">浏览器里的动画要成为可交付视频，还要接上固定时长、声音、逐帧捕获和编码合成。</p>
+          </div>
+          <p class="small" style="margin-top:18px">外部视频与演示需要联网，卡片均保留原站观看入口。素材的再使用遵循各自作者的授权条款。</p>
+        </section>
+
+        <section id="toolkit" aria-labelledby="toolkit-title">
+          <div class="section-head"><span class="section-no">03</span><h2 id="toolkit-title">按画面选工具，不必全部装上</h2></div>
+          <p>这条路线适合文字、几何关系、运动规则和镜头需要被准确控制的视频。它既能做产品展示，也能做数学讲解、品牌片头和艺术动画，科普视频只是其中一个方向。</p>
+          <div class="table-wrap" tabindex="0" role="region" aria-label="工具与场景对照表，可横向滚动"><table><thead><tr><th scope="col">画面需求</th><th scope="col">优先考虑的工具</th><th scope="col">制作时要注意</th></tr></thead><tbody>
+            <tr><td>产品 CG、结构拆解</td><td>Blender<br><small>轻量交互也可用 Three.js</small></td><td>真实产品的结构和细节以可信的模型或尺寸资料为准。</td></tr>
+            <tr><td>网页三维、镜头漫游</td><td>Three.js</td><td>原生输出通常是实时场景，要做视频还需接入逐帧渲染和编码流程。</td></tr>
+            <tr><td>水彩、彩铅、手绘笔触</td><td>p5.js + p5.brush</td><td>笔触风格可控；写实影像走另外的制作路线。</td></tr>
+            <tr><td>波纹、折射、粒子光效</td><td>WebGL 着色器<br>Canvas 2D</td><td>视觉质量取决于算法和美术设计。</td></tr>
+            <tr><td>复古像素动画</td><td>低分辨率 Canvas<br>整数倍放大</td><td>属于绘制与缩放方法；放大时关闭平滑插值，保住像素边缘。</td></tr>
+            <tr><td>公式、几何、算法过程</td><td>Manim<br><small>也可搭配 SVG、Canvas</small></td><td>数据和关系可以精确控制；科学内容的事实核对在写作环节完成。</td></tr>
+            <tr><td>UI、图表、文字动效</td><td>HTML / CSS / SVG<br><small>搭配视频时间轴工具</small></td><td>擅长清晰排版和稳定复用，也要处理字体、布局和不同画幅。</td></tr>
+          </tbody></table></div>
+          <p>同一部片子可以使用不止一种工具。例如，先用 Blender 做产品拆解镜头，再用 SVG 做标签，最后在统一时间轴里与配音、字幕合成。工具各管一段，成片在时间轴上合拢。</p>
+        </section>
+
+        <section id="environment" aria-labelledby="environment-title">
+          <div class="section-head"><span class="section-no">04</span><h2 id="environment-title">把环境装在真正干活的地方</h2></div>
+          <p class="env-intro">本地制作，就准备本地环境；云端沙箱渲染，就准备云端环境。本机如果只负责发起任务和查看结果，不必再装一套相同软件。</p>
+          <div class="env-row"><div class="env-label">浏览器路线<span>WEB GRAPHICS</span></div><div class="env-content"><h3>浏览器、库，以及视频输出能力</h3><p>Three.js、p5.js 和 p5.brush 需要对应的 JavaScript 库，以及能运行它们的浏览器。HTML/CSS/SVG、Canvas 和 WebGL 本身不需要单独安装。工程化制作一般会配 Node.js/npm 来管理依赖、启动服务和调用工具，只在浏览器里显示 Three.js 场景时，CDN 加一个静态服务器就够。</p><p>要稳定输出视频，通常还会配置可自动化的 Chromium，以及按帧推进、抓取画面、编码合成的工具。可以组合浏览器自动化与 FFmpeg 完成这些步骤。浏览器依赖的系统库、中文字体，以及云端图形后端，都应该用一个小样片检查。</p><p>尤其要分清“无界面”和“没有图形能力”：无头浏览器仍然需要可用的渲染后端。软件渲染也能跑 WebGL，速度会慢一些，个别功能可能受限。</p></div></div>
+          <div class="env-row"><div class="env-label">Blender 路线<span>3D RENDERING</span></div><div class="env-content"><h3>安装 Blender，不是另找一个 CLI</h3><p>需要安装 Blender 程序，并让执行环境能找到它的可执行文件。所谓 Blender CLI，就是 Blender 自带的命令行运行方式。它可以在后台执行脚本和渲染动画，脚本通常使用 Blender 自带的 Python 环境。</p><p>Blender 可以用 CPU 渲染。复杂场景或批量生产使用兼容 GPU 通常更合适，但具体能否加速、需要哪些驱动，要结合渲染器和硬件检查。三维模型、贴图、字体、音频等资源也是制作环境的一部分，检查清单要覆盖到它们。</p></div></div>
+          <div class="env-row"><div class="env-label">Manim 路线<span>MATH ANIMATION</span></div><div class="env-content"><h3>先选清分支，再准备 Python 环境</h3><p>如果选择 Manim Community，需要 Python、Manim，以及操作系统对应的依赖。官方推荐 uv 管理 Python 环境，但它不是硬性要求。macOS 和 Linux 还可能需要 Cairo、Pango、开发工具等，按版本和系统准备即可。</p><p>LaTeX 只在用 <code>Tex/MathTex</code> 排版公式时才需要。Manim Community 从 0.19 起使用 PyAV，不再要求外部 FFmpeg 命令行程序才能运行；整条视频流水线仍可能另用 FFmpeg 抽帧、转码或合成。</p><p>帖子没有指明使用哪个 Manim 分支。3Blue1Brown 使用的 ManimGL 与 Manim Community 是两个独立项目，安装方式和 API 各自一套。</p></div></div>
+          <div class="callout"><h3>装好 Skill，还要备齐生产环境</h3><p>Skill 带来流程、脚本和安装说明；Blender、Chromium、Python 包和字体这些运行件要另外备齐。更稳妥的办法是先做环境检查和短片试渲染；正式生产时，再把常用依赖固化到可复用的环境中。</p></div>
+        </section>
+
+        <section id="agent" aria-labelledby="agent-title">
+          <div class="section-head"><span class="section-no">05</span><h2 id="agent-title">Skill 保存方法，Agent 推进任务</h2></div>
+          <p>Skill 也能承载多轮交互：在分镜、关键画面或短样片完成后停下来等用户确认，再由宿主 Agent 继续。这套做法是工作流层面的建议，原帖只列了技术清单。</p>
+          <p>更实用的区分是：<strong>Skill 保存“怎么做”，Agent 负责“这一次怎么推进”。</strong>前者包含可复用流程、模板、脚本、风格和检查规则；后者负责理解本次需求、选择工具、处理反馈和推进任务。</p>
+          <p>如果是在现有助手里偶尔制作视频，把成熟流程整理成 Skill 通常就够了。它比较轻，也容易让不同助手复用。若要做成长期使用的视频制作服务，有固定入口、多个项目、版本管理、后台渲染、任务恢复和预算控制，那么面向用户的专门 Agent 会更合适。</p>
+          <p>项目状态、权限、任务队列和失败恢复要在宿主或配套系统里实现，这些实现决定 Agent 是否真的可用。</p>
+          <p>还要区分面向用户的 Agent 和后台子代理。前者适合讨论需求、确认文案和审看样片；后者更适合接收边界明确的任务，例如完成一段建模、渲染一个镜头或检查字幕。让后台子代理频繁绕回来找用户澄清，反而容易把沟通弄乱。</p>
+          <div class="roles glass" aria-label="视频制作的三层分工"><div class="role"><b>视频制作 Agent<small>与人沟通，管理这次制作</small></b><p>需求、分镜、用户确认、任务进度和版本；决定什么时候继续，什么时候需要先听取反馈。</p></div><div class="role"><b>制作 Skills<small>沉淀可复用的制作方法</small></b><p>三维产品、数学动画、程序化手绘、网页动效；各自保留模板、脚本和检查规则。</p></div><div class="role"><b>执行环境<small>真正把任务运行起来</small></b><p>浏览器、Blender、Manim、编码器与渲染任务；处理运行依赖、资源和算力。</p></div></div>
+          <p>Agent、Skill、执行环境各管一层：交互、制作方法、实际算力。</p>
+        </section>
+
+        <section id="recommendation" aria-labelledby="recommendation-title">
+          <div class="section-head"><span class="section-no">06</span><h2 id="recommendation-title">从一条常用的流程开始</h2></div>
+          <p>如果目标是验证这条路线，没必要一次装齐所有工具。先选一种经常要做的内容，把“需求—短样片—反馈—成片”跑通，价值比堆满技术清单更大。</p>
+          <p>图文和 UI 动效可以从 HTML/CSS/SVG 或 Canvas 开始；产品三维展示选择 Blender；公式推导用 Manim；手绘风画面尝试 p5.js + p5.brush。等某条流程反复使用、交互和项目管理开始变复杂时，再加一个专门的 Agent 入口。</p>
+          <div class="conclusion glass"><div class="conclusion-title">真正值得沉淀的，不只是代码</div><p>参考风格、资源来源、时间轴、确认记录和检查规则，决定了下一次能否稳定复用，也决定了用户说“只改这一处”时，是修改一个参数，还是重新做一遍。</p></div>
+        </section>
+
+        <section id="references" aria-labelledby="references-title">
+          <div class="section-head"><span class="section-no">07</span><h2 id="references-title">开源参考项目</h2></div>
+          <p>下面三个项目都出自 GPT-6 Astra 演示之后的社区复刻潮，各自代表一种打包方式。</p>
+          <p><a href="https://github.com/375432636/gpt6-blender-video-skill" target="_blank" rel="noopener noreferrer">375432636/gpt6-blender-video-skill ↗</a>：把“参考图 → Blender 建模 → 运镜动画”的完整过程打包成可复用的 Codex Skill，附制作过程视频、每步 Prompt 与耗时。</p>
+          <p><a href="https://github.com/icesixgod/awesome-astra-blender-characters" target="_blank" rel="noopener noreferrer">icesixgod/awesome-astra-blender-characters ↗</a>：Blender 角色创建与修复的 agent skill，带九视图参考和视觉验证环节。</p>
+          <p><a href="https://github.com/openHacking/pine-island-demo" target="_blank" rel="noopener noreferrer">openHacking/pine-island-demo ↗</a>：用 GPT-6 Astra、Blender 和 Three.js 做的小岛原型，工具组合与原帖的技术清单最接近。</p>
+        </section>
+
+        <section id="glossary" aria-labelledby="glossary-title">
+          <div class="section-head"><span class="section-no">08</span><h2 id="glossary-title">名词解释</h2></div>
+          <dl class="glossary">
+            <div class="gloss-item"><dt>Blender</dt><dd>开源的三维创作软件，建模、材质、灯光、动画、渲染都在里面完成，也能用命令行在后台跑 Python 脚本、渲染动画。网上说的 Blender CLI 指的就是这种命令行用法。</dd></div>
+            <div class="gloss-item"><dt>Three.js</dt><dd>JavaScript 的三维库，跑在浏览器的 WebGL 之上，用来做网页三维场景、镜头漫游、立体文字。官方带了大量可以直接运行的示例。</dd></div>
+            <div class="gloss-item"><dt>p5.js 与 p5.brush</dt><dd>p5.js 是面向创意编码的 JavaScript 库，用代码画画；p5.brush 是它上面的笔刷插件，提供铅笔、炭笔、水彩这类自然笔触。</dd></div>
+            <div class="gloss-item"><dt>WebGL 与着色器</dt><dd>WebGL 是浏览器开放给 JavaScript 的三维绘图接口；着色器是跑在 GPU 上的小程序，逐像素算颜色，水波、折射、光晕这类效果多半出自它。</dd></div>
+            <div class="gloss-item"><dt>Canvas 2D</dt><dd>浏览器的二维绘图接口，代码直接画像素。粒子、流光一类画面常用它；像素风做法是先画在小画布上，再按整数倍放大。</dd></div>
+            <div class="gloss-item"><dt>Manim</dt><dd>为数学和算法讲解而生的动画引擎，公式、坐标、几何变换都能写进画面。3Blue1Brown 用的是他自己维护的 ManimGL，Manim Community 是另一个社区项目，两者 API 各自一套。</dd></div>
+            <div class="gloss-item"><dt>HTML / CSS / SVG</dt><dd>网页三件套。HTML 写结构，CSS 写样式和动效，SVG 画矢量图形。排版、图表、UI 动效靠它们，画面放大也清晰。</dd></div>
+            <div class="gloss-item"><dt>FFmpeg</dt><dd>音视频处理的命令行工具，转码、抽帧、音画合成都行，制作流水线的输出环节常用到。</dd></div>
+            <div class="gloss-item"><dt>无头浏览器</dt><dd>不开窗口运行的浏览器。视频流水线里用它按时间逐帧推进、抓取画面，再交给编码环节。</dd></div>
+            <div class="gloss-item"><dt>TTS</dt><dd>Text-to-Speech，把写好的解说词变成语音，有云端服务和本地模型两种路线。</dd></div>
+            <div class="gloss-item"><dt>Agent 与 Skill</dt><dd>Agent 是执行主体，理解需求、选择工具、推进任务、回应反馈；Skill 是可复用的制作方法，把流程、模板、脚本和风格规范打包，交给任何 Agent 调用。</dd></div>
+            <div class="gloss-item"><dt>时间轴与合成</dt><dd>把镜头、配音、字幕按时间排好，输出成一条完整视频。多种工具协作的最后一步在这里完成。</dd></div>
+          </dl>
+        </section>
+
+        <section id="sources" class="sources" aria-labelledby="sources-title">
+          <div class="section-head"><span class="section-no">↗</span><h2 id="sources-title">阅读范围与来源</h2></div>
+          <p>原帖发表于 2026 年 10 月 29 日，列出了八类图形技术。帖子正文没有附视频或工程链接，作者的实际流水线无从核对；文中的架构与选型建议基于各工具的公开能力分析。</p>
+          <h3>技术与流程</h3>
+          <ol class="source-list">
+            <li><span class="ref-id">01</span><div><a href="https://x.com/theEarlyPanda/status/2115664929164321064" target="_blank" rel="noopener noreferrer">早起的大熊猫：原始 X 帖子 ↗</a><small>技术清单的起点；并未附完整制作工程。</small></div></li>
+            <li><span class="ref-id">02</span><div><a href="https://docs.blender.org/manual/en/latest/advanced/command_line/arguments.html" target="_blank" rel="noopener noreferrer">Blender：命令行参数 ↗</a><small>后台运行、Python 脚本与渲染参数。</small></div></li>
+            <li><span class="ref-id">03</span><div><a href="https://github.com/mrdoob/three.js/blob/dev/manual/pages/installation.html" target="_blank" rel="noopener noreferrer">Three.js：官方安装说明源码 ↗</a><small>npm、构建工具、CDN 与本地服务器的不同方案。</small></div></li>
+            <li><span class="ref-id">04</span><div><a href="https://github.com/ManimCommunity/manim/blob/main/docs/source/installation/uv.md" target="_blank" rel="noopener noreferrer">Manim Community：安装说明 ↗</a> · <a href="https://docs.manim.community/en/stable/changelog/0.19.0-changelog.html" target="_blank" rel="noopener noreferrer">0.19 依赖变更 ↗</a><small>Python、可选 LaTeX、系统依赖，以及 PyAV 对外部 FFmpeg 命令的替代。</small></div></li>
+          </ol>
+          <h3>作品与技术归属</h3>
+          <ol class="source-list" start="5">
+            <li><span class="ref-id">05</span><div><a href="https://studio.blender.org/projects/charge/" target="_blank" rel="noopener noreferrer">Blender Studio：CHARGE 官方项目 ↗</a></div></li>
+            <li><span class="ref-id">06</span><div><a href="https://www.3blue1brown.com/lessons/attention/" target="_blank" rel="noopener noreferrer">3Blue1Brown：注意力机制课程 ↗</a> · <a href="https://github.com/3b1b/videos/blob/master/_2024/transformers/attention.py" target="_blank" rel="noopener noreferrer">动画源码 ↗</a> · <a href="https://github.com/3b1b/manim#readme" target="_blank" rel="noopener noreferrer">Manim 分支说明 ↗</a></div></li>
+            <li><span class="ref-id">07</span><div><a href="https://github.com/mrdoob/three.js/blob/dev/examples/webgl_shaders_ocean.html" target="_blank" rel="noopener noreferrer">Three.js：Ocean 官方演示源码 ↗</a><small>WebGLRenderer、Water、Sky 与实时动画循环。</small></div></li>
+            <li><span class="ref-id">08</span><div><a href="https://github.com/acamposuribe/p5.brush" target="_blank" rel="noopener noreferrer">p5.brush：官方动态演示与绘图能力 ↗</a><small>README 提供 GIF、在线代码和交互工具入口。</small></div></li>
+          </ol>
+          <p class="scope">作品来自各作者公开发布的页面，版权和使用条件归原作者。正文可以离线阅读，视频、封面与外部来源需要网络连接。已核查作品页面与技术归属，但没有逐段看完整部影片。</p>
+        </section>
+      </main>
+    </div>
+    <footer class="footer"><span>技术观察 · 2026 年 10 月 30 日</span><a href="#top">回到开头 ↑</a></footer>
+  </div>
+  <script>
+    (() => {
+      const links = [...document.querySelectorAll('.toc a')];
+      const sections = links.map(link => document.querySelector(link.getAttribute('href'))).filter(Boolean);
+      const progress = document.getElementById('reading-progress');
+      let queued = false;
+      function updateReading() {
+        const scrollable = document.documentElement.scrollHeight - window.innerHeight;
+        progress.style.width = (scrollable > 0 ? Math.min(100, Math.max(0, window.scrollY / scrollable * 100)) : 100) + '%';
+        let current = sections[0];
+        for (const section of sections) if (section.getBoundingClientRect().top <= 160) current = section;
+        links.forEach(link => {
+          const active = link.getAttribute('href') === '#' + current.id;
+          link.classList.toggle('active', active);
+          if (active) link.setAttribute('aria-current', 'location'); else link.removeAttribute('aria-current');
+        });
+        queued = false;
+      }
+      window.addEventListener('scroll', () => { if (!queued) { queued = true; requestAnimationFrame(updateReading); } }, { passive: true });
+      window.addEventListener('resize', updateReading);
+      updateReading();
+      document.getElementById('print-button').addEventListener('click', () => window.print());
+      document.querySelectorAll('.poster img').forEach(image => image.addEventListener('error', () => {
+        image.style.opacity = '0';
+        const label = image.closest('.poster').querySelector('.poster-open');
+        if (label) label.textContent = '封面暂不可用 · 原站观看 ↗';
+      }));
+    })();
+  </script>
+</body>
+</html>

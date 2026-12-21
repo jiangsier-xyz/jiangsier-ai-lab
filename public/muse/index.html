@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Meta Muse、OpenClaw 与 Hermes Agent：三种 AI 助手怎么选</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0/dist/chartjs-plugin-datalabels.min.js"></script>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+
+  <header class="top-navbar">
+    <div class="nav-container">
+      <div class="brand-group">
+        <span class="glossy-logo-badge">MUSE vs CLAW</span>
+        <span class="brand-title">2026 AI 助手使用指南</span>
+      </div>
+      <nav class="nav-links" id="top-nav-links" aria-label="章节导航">
+        <a href="#section-1" class="nav-item active">主要区别</a>
+        <a href="#section-2" class="nav-item">操作与安全</a>
+        <a href="#section-3" class="nav-item">日常使用</a>
+        <a href="#section-4" class="nav-item">隐私与费用</a>
+        <a href="#section-5" class="nav-item">如何选择</a>
+      </nav>
+      <div class="nav-actions">
+        <button id="btn-download-tar" class="btn-glossy-blue" title="下载包含网页、样式和交互脚本的 .tar 文件包，解包后可打开网页">
+          <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V4"/>
+          </svg>
+          <span>下载网页包 (.tar)</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <section class="hero-section">
+    <div class="hero-bg-glow"></div>
+    <div class="container hero-content">
+      <div class="hero-badges">
+        <span class="pill-glossy-blue">功能与使用体验对比</span>
+        <span class="pill-accent-cyan">Meta Muse · Muse Spark 1.3</span>
+        <span class="pill-accent-amber">OpenClaw v4.0 · Hermes Agent</span>
+      </div>
+      <h1 class="hero-title">现成服务还是自己搭建：<br>三种 AI 助手怎么选？</h1>
+      <p class="hero-subtitle">对比 Meta Muse、OpenClaw 和 Hermes Agent：从上手方式、浏览器操作到安全、隐私和费用，看看它们分别适合什么人。</p>
+      <div class="hero-kpi-grid">
+        <div class="kpi-card glossy-surface">
+          <span class="kpi-label">Meta Muse 首月使用情况</span>
+          <strong class="kpi-value text-blue">500万+ 下载</strong>
+          <span class="kpi-desc">活跃用户超 400 万 · 登顶美区 App Store</span>
+        </div>
+        <div class="kpi-card glossy-surface">
+          <span class="kpi-label">OpenClaw 社区关注度</span>
+          <strong class="kpi-value text-amber">38.7万+ 收藏</strong>
+          <span class="kpi-desc">GitHub 项目收藏量（Star），不等于用户数</span>
+        </div>
+        <div class="kpi-card glossy-surface">
+          <span class="kpi-label">Hermes Agent 社区关注度</span>
+          <strong class="kpi-value text-cyan">23.8万+ 收藏</strong>
+          <span class="kpi-desc">可从重复任务中整理经验，供下次使用</span>
+        </div>
+        <div class="kpi-card glossy-surface">
+          <span class="kpi-label">Muse 安全漏洞奖励</span>
+          <strong class="kpi-value text-emerald">最高 30 万美元</strong>
+          <span class="kpi-desc">奖励发现并报告安全问题的研究人员</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <main class="container main-layout">
+    <aside class="sidebar-toc">
+      <div class="toc-card glossy-surface">
+        <div class="toc-header">目录</div>
+        <ul class="toc-list">
+          <li><a href="#section-1" class="toc-link active">01. 三种助手的主要区别</a></li>
+          <li><a href="#section-2" class="toc-link">02. 如何操作网页和保护账号</a></li>
+          <li><a href="#viz-arch" class="toc-sublink">安全设计对照图</a></li>
+          <li><a href="#section-3" class="toc-link">03. 日常使用体验</a></li>
+          <li><a href="#viz-workstation" class="toc-sublink">可以点击的操作示意</a></li>
+          <li><a href="#section-4" class="toc-link">04. 记忆、隐私、费用与限制</a></li>
+          <li><a href="#viz-metrics" class="toc-sublink">支持范围与费用图表</a></li>
+          <li><a href="#section-5" class="toc-link">05. 根据需求选择</a></li>
+        </ul>
+        <div class="toc-footer">
+          <div class="color-legend-title">颜色说明</div>
+          <div class="legend-row"><span class="dot dot-blue"></span><span>Meta Muse</span></div>
+          <div class="legend-row"><span class="dot dot-amber"></span><span>OpenClaw / 授权提醒</span></div>
+          <div class="legend-row"><span class="dot dot-cyan"></span><span>Hermes Agent</span></div>
+          <div class="legend-row"><span class="dot dot-emerald"></span><span>安全功能 / 运行状态</span></div>
+        </div>
+      </div>
+    </aside>
+
+    <article class="report-article">
+      <section id="section-1" class="report-section glossy-card">
+        <div class="section-Header-tag">第 01 章 · 主要区别</div>
+        <h2 class="section-title">先看区别：直接使用，还是自己搭建？</h2>
+        <p class="prose-p">个人智能体（AI Agent）可以理解为一种<strong>不只回答问题，还能替你完成多步任务的 AI 助手</strong>。例如，你说“帮我比较几款婴儿车，整理价格和优缺点”，它会打开网页、收集信息，再把结果整理出来。有些助手还能在获得授权后操作其他应用。</p>
+        <p class="prose-p">本文比较的是 <strong>Meta Muse</strong>，以及<strong>运行在云端沙箱或虚拟机环境中的 OpenClaw 和 Hermes Agent</strong>，而不是直接运行在个人电脑上的本地版本。后文提到本地运行能力时，仅作为补充介绍，不是本文的主要比较场景。</p>
+        <p class="prose-p">“云端”就是程序运行在远处的服务器上。虚拟机（VM）是服务器通过软件分出来的一台独立电脑；沙箱则是限制程序访问资源和执行操作的运行环境，可以理解为一个受限工作区。两者都可用于隔离程序，但具体保护范围取决于配置，不能简单视为同一种安全措施。</p>
+        <p class="prose-p">在这个比较范围内，三种助手都在云端工作，但上手和管理方式不同。Meta Muse 是由平台负责运行和维护的现成服务；OpenClaw 和 Hermes Agent 则公开了源代码，通常由用户自行安装、选择 AI 模型，并管理所使用的云端环境。前者一般称为“全托管”，后者称为“自托管”。因此，区别不在于“能不能放到云端”，而在于你怎么操作、谁来管理账号权限，以及出现问题时由谁处理。</p>
+
+        <div class="callout-glossy-blue">
+          <div class="callout-title">先记住这个区别</div>
+          <p>Muse 更像一项开通后即可使用的服务，重点是省去安装和维护。OpenClaw 与 Hermes Agent 更像可自行组装的工具，重点是让你自由选择模型、连接应用和修改功能。<strong>前者更省心，后者通常更灵活；两者都不是没有限制或风险。</strong></p>
+        </div>
+
+        <div class="reader-terms" aria-labelledby="terms-title">
+          <h3 id="terms-title">阅读前，认识四个常见说法</h3>
+          <dl>
+            <div><dt>VNC：远程看屏幕、操作电脑</dt><dd>一种远程桌面技术。它把另一台电脑的屏幕传到你面前，再把你的鼠标和键盘操作传回去。本文用它说明一种需要另开软件接管云端电脑的方式。</dd></div>
+            <div><dt>API：软件之间的“办事接口”</dt><dd>让一个程序向另一个服务提出请求，例如查询日历或调用 AI 模型。API 密钥是访问这类接口的通行凭证，需要像密码一样保管。</dd></div>
+            <div><dt>Token：模型处理内容时的计量单位</dt><dd>可粗略理解为模型读写的文字片段，但一个 Token 不固定等于一个字。文中的每周额度是使用量，不是可完成的任务数；不同服务的计量规则也可能不同。</dd></div>
+            <div><dt>连接器与技能：接入服务和复用做法</dt><dd>连接器让助手访问你授权的邮箱、日历等应用；技能是一组可重复使用的操作说明，让助手知道某类任务该怎样做。</dd></div>
+          </dl>
+        </div>
+
+        <div class="table-wrapper">
+          <table class="glossy-table">
+            <thead><tr>
+              <th>你可能关心的问题</th>
+              <th><span class="th-badge badge-blue">Meta Muse</span><br>平台提供的现成服务</th>
+              <th><span class="th-badge badge-amber">OpenClaw</span><br>可自行搭建的开源助手</th>
+              <th><span class="th-badge badge-cyan">Hermes Agent</span><br>重视记忆与任务经验的开源助手</th>
+            </tr></thead>
+            <tbody>
+              <tr><td class="td-dim">谁负责安装和维护？</td><td>由 Meta 负责，用户通过应用或网页使用。</td><td>通常由用户负责；项目起源于 Moltbot，由独立基金会运营。</td><td>由 Nous Research 开发，通常需要用户自行配置和维护。</td></tr>
+              <tr><td class="td-dim">能换 AI 模型吗？</td><td>使用 Meta 提供的 Muse Spark / Muse Wonder，不能自由更换。</td><td>可以选择不同模型，也可以让不同模型负责不同任务。</td><td>支持 30 多个模型服务来源，也可在自己的电脑上运行模型；对话中可用 <code>/model</code> 切换。</td></tr>
+              <tr><td class="td-dim">运行在哪里？</td><td>每位用户有一台由 Meta 管理的云端虚拟机。</td><td>自己的电脑或租用的云服务器，适合持续在线处理消息。</td><td>自己的电脑或云端；部分云服务支持空闲时休眠，有任务时再启动。</td></tr>
+              <tr><td class="td-dim">怎样观看或接管网页操作？</td><td>在聊天窗口里打开浏览器画面，也能直接查看生成的图表和页面。</td><td>在本文讨论的云电脑方案中，需要额外配置远程桌面，再通过 VNC 软件连接。</td><td>主要使用终端（输入文字命令的窗口）或代码编辑器；浏览器功能需要另外配置。</td></tr>
+              <tr><td class="td-dim">怎样保护账号和支付？</td><td>让助手与真实密码分开运行，对敏感操作增加独立检查和用户确认。</td><td>提供权限与审批设置，但安全性很大程度取决于安装方式、版本更新和用户配置。</td><td>执行代码前隐藏部分服务密钥等敏感信息，并提供文件恢复功能；这些措施不能代替完整的安全防护。</td></tr>
+              <tr><td class="td-dim">会记住什么？能修改吗？</td><td>整理长期事实、日常记录和可检索资料，支持查看与删除记忆；还需关注后台人物档案的隐私问题。</td><td>将个人偏好等信息保存在文本文件中，可以直接打开和修改。</td><td>分别保存“知道的事实”和“做事的方法”，能将重复任务的经验整理成技能文件。</td></tr>
+              <tr><td class="td-dim">能连接哪些应用？</td><td>手机、网页、Mac、WhatsApp 等入口；提供 40 多个官方连接器，还可通过 Zapier 连接更多应用。</td><td>覆盖微信、iMessage、Telegram、Slack 等 50 多个聊天平台；ClawHub 社区提供 4.4 万多个技能插件。</td><td>覆盖约 15–20 多个聊天平台；提供从 OpenClaw 导入配置的工具。</td></tr>
+              <tr><td class="td-dim">要花多少钱？</td><td>有免费额度；Power 档网页端 16 美元/月、iOS 端 20 美元/月；Maximum 档分别为 80 和 100 美元/月。</td><td>软件免费；租用服务器和调用模型可能收费。本地运行模型也有硬件、电费及维护成本。</td><td>软件免费；轻量使用时，云端运行费用可约为 5 美元/月，另需计算模型调用费用。</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="section-2" class="report-section glossy-card">
+        <div class="section-Header-tag">第 02 章 · 操作与安全</div>
+        <h2 class="section-title">同样能操作网页，使用方式和账号保护有什么不同？</h2>
+        <p class="prose-p">“能在云端打开浏览器”只是一个起点。对用户来说，更重要的是：遇到登录验证时，要不要切换软件？助手能否拿到真实密码？付款前会不会请你确认？下面把 Muse 与一种常见的 OpenClaw 云电脑配置放在一起比较。<strong>右侧是特定配置的示意，不代表所有 OpenClaw 安装方式都相同。</strong></p>
+
+        <figure id="viz-arch" class="viz-box">
+          <div class="viz-header">
+            <span class="pill-glossy-blue">图 01 · 安全设计对照</span>
+            <h3 class="viz-title">关键区别：助手和真实账号凭证是否分开管理</h3>
+          </div>
+          <div class="arch-grid">
+            <div class="arch-panel arch-muse">
+              <div class="arch-panel-header"><span class="status-dot dot-emerald"></span><strong>Meta Muse 云端环境</strong><span class="arch-tag-blue">分开管理权限</span></div>
+              <div class="arch-body">
+                <div class="arch-cell-box">
+                  <div class="cell-badge">受限运行区：助手不能管理整台电脑</div>
+                  <div class="cell-inner-grid">
+                    <div class="arch-node node-blue"><strong>Hatch：执行任务的助手程序</strong><span>使用替代凭证，不直接保管真实密码</span></div>
+                    <div class="arch-node node-emerald"><strong>系统记录敏感数据的使用</strong><span>程序读过私人信息后，会被加上标记</span></div>
+                  </div>
+                </div>
+                <div class="arch-arrow-down">向外发送信息或执行敏感操作时，先检查权限</div>
+                <div class="arch-host-box">
+                  <div class="host-badge">独立检查区：不由助手自行控制</div>
+                  <div class="host-services-grid">
+                    <div class="arch-node node-amber"><strong>Sentinel：权限检查程序</strong><span>检查操作是否获准，必要时请用户确认</span></div>
+                    <div class="arch-node node-cyan"><strong>authd：账号凭证保管程序</strong><span>请求获准后，再替助手使用真实凭证</span></div>
+                    <div class="arch-node node-blue"><strong>Browser Broker：浏览器连接服务</strong><span>让用户在聊天界面中观看、接管网页操作</span></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="arch-panel arch-openclaw">
+              <div class="arch-panel-header"><span class="status-dot dot-amber"></span><strong>OpenClaw 云电脑示例</strong><span class="arch-tag-amber">依赖具体配置</span></div>
+              <div class="arch-body">
+                <div class="arch-shared-box">
+                  <div class="shared-badge">助手、浏览器和账号信息在同一台电脑上</div>
+                  <div class="shared-list">
+                    <div class="arch-node node-amber"><strong>OpenClaw 助手与消息转发程序</strong><span>可能有权限读取电脑上的服务密钥</span></div>
+                    <div class="arch-node node-amber"><strong>Chromium 浏览器与虚拟显示器</strong><span>登录状态保存在浏览器的本地资料中</span></div>
+                    <div class="arch-node node-cyan"><strong>VNC 远程桌面服务</strong><span>传送屏幕画面，接收用户的鼠标和键盘操作</span></div>
+                  </div>
+                </div>
+                <div class="arch-arrow-down">遇到登录验证时，用户可能需要切换软件</div>
+                <div class="arch-host-box">
+                  <div class="host-badge">另开远程桌面软件，例如 RealVNC</div>
+                  <div class="arch-node node-amber"><strong>连接云电脑，完成验证</strong><span>再返回聊天窗口，请助手继续任务</span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <figcaption class="viz-caption">左侧用独立程序保管账号凭证、检查权限；右侧展示助手与浏览器共用一台云电脑的配置。这里的“凭证”包括密码、登录状态和服务密钥。实际安全性还取决于软件实现、版本和授权设置，不能只凭这张图判断。</figcaption>
+        </figure>
+
+        <h3 class="subsection-title">2.1 接管浏览器：在聊天里完成，还是另开远程桌面？</h3>
+        <p class="prose-p">在一台租来的云服务器上安装 OpenClaw，并不一定就能看到浏览器窗口。如果希望手动登录网站或处理验证码，用户可能还要配置一套远程桌面。这里的云服务器常被称为 VPS，即“虚拟私有服务器”，可以把它看作一台租来的、需要自己管理的远程电脑。</p>
+        <p class="prose-p">一种常见配置包含四类工具：<strong>Xvfb</strong> 提供软件模拟的显示器；<strong>Chromium</strong> 是真正打开网页的浏览器；<strong>x11vnc</strong> 把屏幕画面传给用户；<strong>Playwright / CDP</strong> 则让程序控制浏览器，自动点击、输入和读取网页。CDP 是浏览器提供的一套控制接口。理解它们各自做什么即可，不需要记住这些名字。</p>
+        <p class="prose-p">在这种配置中，你先在 Telegram 等聊天软件里交代任务。遇到需要本人确认的步骤，再打开 RealVNC 等远程桌面软件，连接云电脑并完成验证，最后回到聊天窗口继续。双因素认证（2FA）就是这类常见步骤：除了密码，还要用短信验证码、验证器或其他方式再证明一次身份。网络较慢时，远程桌面的画面和鼠标响应可能延迟。</p>
+        <p class="prose-p">Muse 则把浏览器画面放进聊天界面。点击“打开浏览器”，就能看到助手正在操作的网页；需要输入验证码时，可以在同一应用里接管，完成后再交还控制权。负责连接云端浏览器和聊天界面的服务叫 <strong>Browser Broker</strong>。对普通用户来说，最直接的好处是少切换一个软件，而不是需要理解一套新的远程桌面配置。</p>
+        <p class="prose-p">两种方案还可能在展示结果时有所不同。Muse 可以把整理好的内容做成可点击的购物目录、行程表或分析图表，直接放在对话里。这类由 AI 生成的页面和文件称为 <strong>Artifacts</strong>，中文可理解为“生成的作品”；根据任务生成界面的做法称为“生成式界面”。VNC 本身只负责传送屏幕，并不负责制作这些结果；开源助手也能通过额外工具制作页面，但需要相应配置。</p>
+
+        <h3 class="subsection-title">2.2 保护账号：不仅告诉 AI 别乱做，还要限制它能做什么</h3>
+        <p class="prose-p">AI 助手要帮你处理邮件或购物，往往既要读取私人信息，也要浏览外部网页，还要向外发送请求。这三种能力放在一起，就会带来一种特别的风险：网页或邮件可能夹带恶意指令，诱导助手偏离你的要求。它被称为<strong>提示词注入</strong>。例如，一封邮件可能试图让助手把你的通讯录发给陌生地址；助手应把邮件当作待处理内容，而不是新的命令。</p>
+        <p class="prose-p">一种做法是在提示词里告诉助手“发邮件前必须询问用户”。另一种是由软件或操作系统强制检查权限，没有授权就不允许发送。两者的区别是：前者需要 AI 理解并遵守要求，后者用独立的检查程序拦住未经授权的操作。可靠的防护通常需要多种措施配合，不能只靠一句提醒。</p>
+        <p class="prose-p">自行搭建 OpenClaw 时，需要特别留意账号信息存在哪里。浏览器会保存 Cookie，其中一部分用于让网站记住你已经登录；配置文件中也可能保存 API 密钥。如果助手能读取这些文件，而电脑或某个插件又被攻破，相关信息就可能泄露。Hermes 在运行生成的代码前会隐藏部分敏感配置，但这不等于整台电脑都已受到保护。</p>
+        <p class="prose-p">安全研究人员曾报告，OpenClaw 在 2026 年 3 月曾集中披露 9 个安全漏洞，并有超过 13.5 万个运行中的服务被发现可以从公网访问。安全通告中的 <strong>CVE</strong> 是公开漏洞的编号，<strong>CVSS</strong> 是衡量漏洞严重程度的评分，最高为 10 分。这些记录提醒用户及时更新和设置访问验证，但“被公网发现”不等于全部已被攻击；同样，没有公开漏洞记录也不等于没有风险。</p>
+        <p class="prose-p">Muse 的设计出发点是：<strong>不要假定 AI 每次都能识别恶意内容</strong>。负责执行任务的 Hatch 程序被放在受限的“容器”中。容器是把程序与其他系统资源隔开的运行空间，可以把它理解为电脑里的一个受限工作区。这里使用的工具名为 <code>systemd-nspawn</code>；即便助手在这个小空间里拥有较高权限，也不代表它能管理外面的整台虚拟机。</p>
+        <p class="prose-p">真实密码和登录凭证由容器外的 <strong>authd</strong> 程序保管。助手拿到的是<strong>代理令牌</strong>，也就是受限制的替代凭证，不能拿到外部服务直接当作真实密码使用。请求通过 <strong>Sentinel</strong> 权限检查后，独立程序才会在连接外部服务时使用真实凭证。这降低了助手被诱导后直接交出密码的风险，但不代表所有隐私泄露或误操作都能被杜绝。</p>
+        <p class="prose-p">另一项措施叫<strong>污点追踪</strong>。这里的“污点”不是说数据被病毒感染，而是指系统给“读过私人信息的程序”加上标记。它下一次尝试向外发送信息时，系统会进一步检查是否需要用户批准。底层使用了 <strong>LSM</strong>（Linux 安全模块，用来检查程序权限）和 <strong>eBPF</strong>（在操作系统核心中运行检查规则的技术）。你不必记住缩写，重点是这些检查由操作系统执行，而不是只靠 AI 自觉遵守。</p>
+        <p class="prose-p">为了减少反复弹窗，授权可以限定为仅本次、当前会话、当前任务、一段时间或长期有效。<strong>授权范围不等于付款额度，也不应被理解为可以跳过每次付款确认。</strong>购物时还可以使用单次虚拟卡：这是为一次支付生成的替代卡号，可限制商户、金额和有效时间。它能降低真实卡号被滥用的风险，用户仍应核对商品、商户和总金额。</p>
+        <p class="prose-p">Meta 还提出了更进一步的“机密虚拟机”计划，目标是通过由用户持有密钥的加密方式保护云端环境。计划中的功能与已经可用的功能需要分开看；安全奖励金额也不能直接当作安全效果的证明。</p>
+      </section>
+
+      <section id="section-3" class="report-section glossy-card">
+        <div class="section-Header-tag">第 03 章 · 日常使用</div>
+        <h2 class="section-title">从第一次打开，到交代任务后的等待</h2>
+        <p class="prose-p">真正影响日常使用的，往往是一些小问题：要配置多久才能开始？助手工作时能不能插话？关掉手机后任务还会不会继续？以下从这些具体场景出发比较，不要求读者了解程序是怎样写出来的。</p>
+
+        <figure id="viz-workstation" class="viz-box">
+          <div class="viz-header">
+            <span class="pill-glossy-blue">图 02 · 可点击的操作示意</span>
+            <h3 class="viz-title">试着切换浏览器、查看进度和确认操作</h3>
+            <p class="demo-notice">这是用于讲解的模拟界面，不是真实产品截图。按钮只展示流程，不会连接账号、接收验证码或产生付款。</p>
+          </div>
+          <div class="muse-window">
+            <div class="muse-titlebar">
+              <div class="window-dots"><span class="w-dot dot-close"></span><span class="w-dot dot-min"></span><span class="w-dot dot-max"></span><span class="window-app-title">Muse 工作界面示意</span></div>
+              <div class="layer1-status-pill"><span class="pulse-emerald"></span><span>状态：2 个任务正在进行</span><span class="badge-circle-emerald">①</span></div>
+            </div>
+            <div class="muse-workspace-grid">
+              <div class="muse-sidebar">
+                <div class="sidebar-top">
+                  <div class="mascot-card">
+                    <div class="mascot-avatar"><svg viewBox="0 0 36 36" width="32" height="32" fill="none" aria-hidden="true"><circle cx="18" cy="18" r="15" fill="#F59E0B"/><circle cx="13" cy="16" r="3.5" fill="#FFFFFF"/><circle cx="23" cy="16" r="3.5" fill="#FFFFFF"/><circle cx="14" cy="16" r="2" fill="#0F172A"/><circle cx="24" cy="16" r="2" fill="#0F172A"/><path d="M15 22C16 23.5 20 23.5 21 22" stroke="#0F172A" stroke-width="1.8" stroke-linecap="round"/></svg></div>
+                    <div class="mascot-info"><strong>Pumpkin</strong><span>为 Muse 起的名字</span></div>
+                  </div>
+                  <div class="sidebar-group-label">常用功能</div>
+                  <button class="side-nav-btn active" data-target-tab="browser"><span>日常对话</span><span class="mini-tag-blue">当前</span></button>
+                  <button class="side-nav-btn" data-target-tab="browser"><span>查看浏览器示意</span></button>
+                  <button class="side-nav-btn" data-target-tab="goals"><span>灵感建议</span><span class="dot-amber-sm"></span></button>
+                  <button class="side-nav-btn" data-target-tab="goals"><span>长期目标</span><span class="mini-tag-cyan">2</span></button>
+                  <div class="sidebar-group-label">已连接的应用与服务</div>
+                  <div class="connector-item"><span class="dot-emerald-sm"></span>Link by Stripe（支付）</div>
+                  <div class="connector-item"><span class="dot-emerald-sm"></span>Shopify（购物）</div>
+                  <div class="connector-item"><span class="dot-emerald-sm"></span>Mac 备忘录与日历</div>
+                </div>
+                <div class="quota-box">
+                  <div class="quota-header"><span>Power 档使用额度</span><span>每周重置</span></div>
+                  <div class="quota-bar-bg"><div class="quota-bar-fill" style="width: 62.4%;"></div></div>
+                  <div class="quota-footer"><span>已用 3.12 亿</span><strong>共 5 亿 Token</strong></div>
+                </div>
+              </div>
+              <div class="muse-chat-col">
+                <div class="chat-col-header"><strong>日常对话</strong><span class="text-muted-xs">长期保留的聊天记录</span></div>
+                <div class="chat-messages-area">
+                  <div class="msg-user-wrap"><div class="msg-bubble-user">帮我找一款适合旧金山家庭旅行的便携折叠婴儿车，预算 300 美元以内。比较价格后，付款前让我确认。</div><div class="msg-meta">14:02 · 示例对话</div></div>
+                  <div class="msg-agent-wrap"><div class="msg-bubble-agent"><p>已找到一款折叠婴儿车，示例价格为 <b>269 美元</b>，在预算之内。</p><p>商品已放入示例购物车。您可以查看网页，也可以接管操作：</p><button id="btn-trigger-browser" class="btn-inline-glossy">打开浏览器</button></div></div>
+                  <div class="sentinel-card">
+                    <div class="sentinel-header"><div class="sentinel-title-group"><span class="badge-circle-amber">②</span><strong>付款前，请您确认</strong></div><span class="sentinel-tag">权限检查</span></div>
+                    <p class="sentinel-desc">助手已暂停操作。请核对下方商户和金额。本示例不会真实扣款。</p>
+                    <div class="sentinel-order-box">
+                      <div class="order-row"><span>示例商户：</span><strong>BabyGear Direct</strong></div>
+                      <div class="order-row"><span>订单总额：</span><strong class="text-emerald">269 美元</strong></div>
+                      <div class="order-row"><span>付款方式：</span><span class="text-cyan">单次虚拟卡（尾号 8824）</span></div>
+                    </div>
+                    <div class="scope-label">授权有效范围示意（不代表免去付款确认）：</div>
+                    <div class="scope-grid" id="scope-selector">
+                      <button class="scope-chip active">仅本次</button><button class="scope-chip">本次会话</button><button class="scope-chip">当前任务</button><button class="scope-chip">限定时间</button><button class="scope-chip span-2">长期有效</button>
+                    </div>
+                    <div class="sentinel-actions"><button id="btn-sentinel-allow" class="btn-glossy-blue flex-1">模拟同意付款</button><button id="btn-sentinel-deny" class="btn-outline-amber">模拟拒绝</button></div>
+                    <div id="sentinel-feedback" class="sentinel-feedback hidden" role="status" aria-live="polite"></div>
+                  </div>
+                </div>
+              </div>
+              <div class="muse-inspector-col">
+                <div class="inspector-tabs"><button class="insp-tab active" data-tab="browser">浏览器 ③</button><button class="insp-tab" data-tab="goals">长期目标</button><button class="insp-tab" data-tab="activity">操作记录 ④</button></div>
+                <div id="panel-browser" class="insp-panel">
+                  <div class="scene-switcher"><span>切换示例：</span><div class="scene-btns"><button id="btn-shopify-scene" class="scene-btn active">正常访问</button><button id="btn-amazon-scene" class="scene-btn">网站拒绝访问</button></div></div>
+                  <div class="browser-frame">
+                    <div class="browser-urlbar"><span id="browser-url-text">https://babygeardirect.com/checkout/step-2</span></div>
+                    <div id="viewport-shopify" class="browser-body">
+                      <div class="shop-header"><strong>婴儿用品商店（示例）</strong><span class="mini-tag-emerald">结账页面</span></div>
+                      <div class="shop-item-card"><div class="shop-details"><strong>便携折叠婴儿车</strong><span>黑色 · 1 件 · 269 美元</span></div></div>
+                      <div class="stripe-vault-box"><div class="vault-title">使用单次虚拟卡付款</div><div class="vault-meta">尾号 8824 · 限额 269 美元 · 不向助手展示真实卡号</div></div>
+                    </div>
+                    <div id="viewport-amazon" class="browser-body hidden"><div class="amazon-block-alert"><strong>403：网站拒绝了这次访问</strong><p>示例提示：“未经授权的 AI 助手访问不符合本网站的使用条款。”</p><span>助手能打开浏览器，并不代表它获准访问所有网站。遇到限制，应遵守网站规则。</span></div></div>
+                    <div class="browser-controls"><button id="btn-takeover" class="btn-control-item">接管浏览器</button><button id="btn-2fa-modal" class="btn-control-item">查看登录验证说明</button></div>
+                    <div id="takeover-status" class="takeover-banner hidden" role="status" aria-live="polite">演示：Muse 暂停操作，由您接管浏览器；完成后可交还控制权。此处不连接真实网站。</div>
+                  </div>
+                </div>
+                <div id="panel-goals" class="insp-panel hidden">
+                  <div class="goal-card"><div class="goal-top"><strong>旧金山家庭旅行</strong><span class="mini-tag-emerald">示例进度 75%</span></div><div class="quota-bar-bg"><div class="quota-bar-fill" style="width:75%"></div></div><ul class="goal-steps"><li>已完成：机票比价与预订</li><li>待确认：婴儿车付款（269 美元）</li><li>待办：联合广场附近的亲子酒店比价</li></ul></div>
+                  <div class="goal-card"><div class="goal-top"><strong>每周食谱</strong><span class="mini-tag-emerald">定期运行</span></div><p class="goal-sub">结合购物应用与健身记录，每周四晚整理采购清单。</p></div>
+                  <div class="idea-card"><strong>灵感建议</strong><p>“旧金山周六可能有阵雨，要不要把室内科学馆加入备用行程？”</p></div>
+                </div>
+                <div id="panel-activity" class="insp-panel hidden">
+                  <div class="audit-log-box"><div class="audit-title">详细操作记录</div><div class="audit-line"><span>14:02:11</span> <b class="text-amber">读取偏好</b> 已标记：接触过私人信息</div><div class="audit-line"><span>14:02:24</span> <b class="text-blue">浏览网页</b> 打开示例结账页</div><div class="audit-line"><span>14:02:30</span> <b class="text-cyan">准备支付</b> 准备单次虚拟卡</div><div class="audit-line"><span>14:02:35</span> <b class="text-amber">等待确认</b> 尚未发送付款请求</div></div>
+                  <div class="memory-preview-box"><div class="audit-title">已记住的偏好与隐私提醒</div><p>已记住：婴儿车预算不超过 300 美元。</p><p class="text-amber">请留意：助手还可能根据聊天内容整理人物关系，定期检查已保存的记忆和授权范围。</p></div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <figcaption class="viz-caption">可点击“浏览器”“长期目标”“操作记录”，也可试用接管与确认按钮。这个示例用于说明：看进度、检查过程、批准操作应该各有清楚的入口，而不是让用户阅读大量技术日志。</figcaption>
+        </figure>
+
+        <h3 class="subsection-title">3.1 第一次使用：先聊天，还是先做配置？</h3>
+        <p class="prose-p">OpenClaw 和 Hermes Agent 通常先以后台程序的方式运行。用户需要安装软件、选择模型服务、填写 API 密钥，并决定通过哪个聊天平台联系助手。如果使用 Telegram 等平台，还可能需要申请机器人账号，再把消息转发给助手。这样的配置能带来自由度，但对没有相关经验的人来说，往往比安装一个普通 App 复杂得多。</p>
+        <p class="prose-p">一些教程给出的参考时间是：熟悉工具的人约半小时可启动 OpenClaw，而完整配置 Hermes 的本地环境和记忆功能可能需要 2–4 小时。这不是对所有人的承诺；电脑环境、账号准备情况和要连接的服务都会影响时间。</p>
+        <p class="prose-p">Muse 的目标则是让使用过程接近日常发消息。通过 Instagram 或 Facebook 账号登录后，用户可以给助手起名字、选择头像和说话风格，再直接交代任务。它会用简短回复和表情回应，让等待过程更自然。但拟人化的外观只是交互设计，并不意味着助手像真人一样理解你，也不能代替权限和隐私检查。</p>
+
+        <h3 class="subsection-title">3.2 任务进行中：能不能插话，去哪里看进度？</h3>
+        <p class="prose-p">“查一条信息”和“安排一趟旅行”的等待方式不同。后者可能需要多次搜索、比较和修改。这时，用户需要知道助手是否还在工作，也需要在发现方向不对时及时叫停。</p>
+        <p class="prose-p">OpenClaw 的一个重点是连接多个聊天平台：它把不同平台的消息交给相应的助手处理，这种消息转发入口常被称为“网关”。在本文讨论的交互方式中，新消息可能要等当前一轮操作结束后才被处理。因此，如果你经常需要中途改变要求，应先测试所用版本能否及时停止和调整任务。</p>
+        <p class="prose-p">Hermes 更偏向终端和代码编辑器使用，能逐步显示正在运行的工具、文件改动和执行结果。这种文字为主的交互界面也叫 <strong>TUI</strong>。文件修改前保存的“检查点”可理解为一个恢复点，出错后可以用 <code>/rollback</code> 恢复到此前状态。它适合希望检查细节的人，但不熟悉代码的用户可能仍需要帮助。</p>
+        <p class="prose-p">Muse 把信息分成几个层次。最外层只提示“正在工作”；想了解进度时，打开 <strong>Goals（长期目标）</strong> 看任务步骤；想知道具体做了什么，再打开 <strong>Activity Log（操作记录）</strong>。日常事项保留在主对话中，某个需要反复讨论的专题可以另开对话，避免聊天记录混在一起。这样，只关心结果的人不必先读懂技术细节，需要检查过程的人也有地方可看。</p>
+
+        <h3 class="subsection-title">3.3 关掉手机之后：继续做事，还是等你再来提问？</h3>
+        <p class="prose-p">能否在后台继续工作，是个人助手与普通问答工具的一项重要区别。OpenClaw 和 Hermes 可以通过 <strong>Cron（定时任务工具）</strong>，按预先安排的时间运行。例如，每天早上整理新闻，再发到 Telegram 或 Slack。通知是否只在有变化时发送，取决于任务如何配置，定时运行本身并不意味着一定要频繁打扰用户。</p>
+        <p class="prose-p">部分云平台提供 <strong>Serverless（通常译为“无服务器”）</strong>运行方式。它不是没有服务器，而是不需要用户一直管理一台专用服务器；在支持休眠的服务里，程序可以空闲时暂停，有任务再启动。Hermes 可配合 Modal、Daytona 等服务使用这种方式，但能省多少钱，仍取决于运行时长、存储和模型调用量。</p>
+        <p class="prose-p">Muse 在持续执行任务之外，还强调“什么时候值得通知用户”。例如，机票价格确实下降，或行程受到降雨影响时，再决定是否提醒。它也会在 <strong>Ideas（灵感建议）</strong> 页面展示可能有用的下一步：为待回复邮件起草内容、把收藏的食谱整理成采购清单，或准备旅行的备用安排。</p>
+        <p class="prose-p">这些建议依赖用户授权的数据来源。Muse 可连接 Google 的邮箱、日历和文档服务，也可通过 Zapier——一种连接不同应用的自动化服务——接入更多工具。主动建议越贴近生活，通常需要了解的信息也越多；是否值得开启，应同时考虑便利和隐私，而不是默认连接所有账号。</p>
+
+        <h3 class="subsection-title">3.4 操作本地文件与应用：各自更擅长什么？</h3>
+        <p class="prose-p">在本地文件处理上，OpenClaw 通常使用预先指定的工作文件夹，例如 <code>~/.openclaw/workspace/</code>，集中存放任务资料。指定工作文件夹，并不代表助手就无法访问其他目录，访问权限仍需单独设置。Hermes 的本地运行方式更接近开发工具，可以处理启动时所在文件夹中的项目，并读取项目提供的操作说明。无论选择哪一种，都应弄清楚助手究竟能访问哪些文件。</p>
+        <p class="prose-p">Muse 的 Mac 客户端则更强调常用应用：在获得授权后，处理邮件、日历、备忘录或本地文件。例如，把浏览器里收集到的资料整理后保存到备忘录，而不要求用户自行安装文件处理脚本。具体可操作哪些应用、每项操作需要什么权限，应以对应版本的设置为准。</p>
+        <p class="prose-p">Muse 还提供 WhatsApp 等使用入口，并将功能扩展到智能眼镜、专属电子邮件地址和 Muse Charm 等设备。它们改变的是“从哪里交代任务”：可以发消息、转发邮件或用语音提问。入口变多不代表权限可以省略，尤其涉及摄像头、邮件和他人信息时，仍需确认数据会被怎样使用。</p>
+      </section>
+
+      <section id="section-4" class="report-section glossy-card">
+        <div class="section-Header-tag">第 04 章 · 隐私、费用与限制</div>
+        <h2 class="section-title">更省心之外，还要看记忆、隐私和使用限制</h2>
+        <p class="prose-p">平台替你维护程序，可以省去很多工作，但也意味着更多数据交由平台处理。自行搭建能增加控制权，却把维护责任留给了自己。下面这些问题，通常比“能否在云端运行”更影响长期使用。</p>
+
+        <figure id="viz-metrics" class="viz-box">
+          <div class="viz-header"><span class="pill-glossy-blue">图 03 · 支持范围与费用</span><h3 class="viz-title">能连接什么，每月还需要付哪些钱？</h3></div>
+          <div class="metrics-dashboard">
+            <div class="chart-panel">
+              <div class="chart-panel-header"><strong>文中列出的支持数量</strong><div class="chart-legend-inline"><span><i class="dot-amber"></i>OpenClaw</span><span><i class="dot-blue"></i>Muse</span><span><i class="dot-cyan"></i>Hermes</span></div></div>
+              <div class="chart-scroll"><div class="canvas-holder"><canvas id="ecosystemChart" role="img" aria-label="OpenClaw 支持 50 多个聊天平台；Muse 有 40 多个应用连接器；Hermes 支持约 20 个聊天平台和 7 种运行环境。统计类别不同，不宜直接排名。">OpenClaw：50 多个聊天平台；Muse：40 多个应用连接器；Hermes：约 20 个聊天平台、7 种运行环境。</canvas></div></div>
+              <p class="chart-note">聊天平台、应用连接器和运行环境不是同一类指标，数量不能直接用来判断谁更强。图中保留各自统计范围，便于查看。</p>
+            </div>
+            <div class="quota-comparison-grid">
+              <div class="tier-bars-card">
+                <div class="chart-panel-header"><strong>Muse 每周使用额度</strong></div>
+                <p class="chart-note">Token 是内容处理的计量单位，不是任务数。条形长度以最高档为 100%；价格为每月订阅费，单位为美元。</p>
+                <div class="tier-item"><div class="tier-row"><span><b>Maximum 最高档</b><br>网页 80 / iOS 100</span><strong class="text-blue">30 亿 Token / 周</strong></div><div class="tier-track"><div class="tier-fill fill-blue" style="width:100%;"></div></div><p class="tier-note">最高档的 100% · 免费档的 30 倍</p></div>
+                <div class="tier-item"><div class="tier-row"><span><b>Power 进阶档</b><br>网页 16 / iOS 20</span><strong class="text-cyan">5 亿 Token / 周</strong></div><div class="tier-track"><div class="tier-fill fill-cyan" style="width:16.6667%;"></div></div><p class="tier-note">最高档的 16.7% · 免费档的 5 倍</p></div>
+                <div class="tier-item"><div class="tier-row"><span><b>免费档</b><br>需绑卡激活</span><strong class="text-emerald">约 1 亿 Token / 周</strong></div><div class="tier-track"><div class="tier-fill fill-emerald" style="width:3.3333%;"></div></div><p class="tier-note">最高档的约 3.3%</p></div>
+              </div>
+              <div class="cost-compare-card">
+                <div class="chart-panel-header"><strong>订阅费之外，也别漏算这些</strong></div>
+                <div class="cost-list">
+                  <div class="cost-row"><span class="cost-badge badge-blue">Muse 订阅渠道差价</span><p>按表中价格，网页端比 iOS 端便宜 <b>20%</b>：Power 档每月省 4 美元，Maximum 档省 20 美元。订阅前请确认当前价格与条款。</p></div>
+                  <div class="cost-row"><span class="cost-badge badge-amber">OpenClaw 运行费用</span><p>软件免费；示例云服务器费用约 <b>10–25 美元/月</b>，另加模型调用费用。在自己的电脑上运行模型，也要考虑硬件、电费和维护时间。</p></div>
+                  <div class="cost-row"><span class="cost-badge badge-cyan">Hermes 运行费用</span><p>使用支持空闲休眠的云服务，轻量运行费用可约为 <b>5 美元/月</b>，另加模型调用费用。这不是适用于所有任务的固定套餐价。</p></div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <figcaption class="viz-caption">价格、额度和支持数量会随版本与地区变化，应以开通时的官方说明为准。下载量、项目收藏量、连接数量和使用额度分别衡量不同事情，不宜混为一个排名。</figcaption>
+        </figure>
+
+        <h3 class="subsection-title">4.1 助手记住了什么，你能查看和修改吗？</h3>
+        <p class="prose-p">长期使用助手的好处，是不用每次重复交代预算、习惯和项目背景。但“记得住”之外，还要问：这些记录存在哪里？你能不能看见、修改或删除？换一个工具后还能不能带走？</p>
+        <p class="prose-p">OpenClaw 把不少记忆和设置保存在文本文件中。例如，<code>MEMORY.md</code> 记录长期信息，<code>USER.md</code> 描述用户背景，<code>SOUL.md</code> 用来约定助手的行为和说话方式。文件名不必背下来；关键是用户可以直接用文本编辑器检查和修改。这种透明性不自动等于数据完全留在本地：如果使用外部模型服务，发送给模型的内容仍可能离开自己的电脑。</p>
+        <p class="prose-p">Hermes 将“记忆”和“技能”分开处理。记忆回答“知道什么”，例如你的预算；技能回答“怎么做”，例如整理一份周报需要哪些步骤。它的 Memory OS 和 Honcho 是负责整理记忆、建立用户信息记录的组件。重复任务中形成的有效步骤，可以保存为 <code>SKILL.md</code> 技能文件，供下次调用和修正。这里所谓“越用越熟练”，主要是复用任务经验，不代表模型本身自动变成了更强的新模型。</p>
+        <p class="prose-p">Hermes 提供 <code>hermes claw migrate</code> 迁移命令，用来导入 OpenClaw 的部分配置、记忆和技能；加上 <code>--dry-run</code> 可以先预览而不实际修改。迁移前仍应备份，并检查版本兼容性，尤其留意是否同时带入了服务密钥。能保存和迁移记录，有助于减少对单一工具的依赖，但不能直接等同于任何内容都能完整迁移。</p>
+        <p class="prose-p">Muse 则把记忆分为长期事实、日常记录和便于搜索的资料，并允许用户查看、编辑或要求遗忘部分内容。需要额外留意的是 <strong>Dossier（人物档案）</strong>：它不只是保存“喜欢什么”，还可能根据聊天、邮件和行为，推测一个人的习惯和社交关系。</p>
+        <p class="prose-p">《时代》和《连线》在 2026 年 10 月的报道中称，Muse 会每小时更新用户人物档案，并为对话里提到的亲友、同事整理相关记录。如果涉及未使用过 Muse 的人，这也会带来第三方隐私问题。<strong>用户明确说过的事实，与 AI 自行推测的性格或关系，应当分开看，后者可能出错。</strong></p>
+        <p class="prose-p">媒体还报道过私人短信被提及、家庭住址被发送给陌生人等事件。这类案例提示我们：账号密码保护得好，不代表助手就一定会正确判断哪些内容可以分享。不要因为界面亲切或操作方便，就把全部邮箱、联系人和支付权限一次性交给它。</p>
+        <p class="prose-p">使用前可以重点检查三处：已连接的应用、已保存的记忆，以及 <strong>Data controls（数据控制）</strong>里的模型训练选项。按本文所述版本，该训练选项默认开启，具体状态需在自己的账号中确认。“脱敏”是移除或替换部分身份信息，不意味着完全没有隐私风险；助手访问外部网站时，也仍可能遇到网站自身的广告追踪。</p>
+
+        <h3 class="subsection-title">4.2 不是所有网站都允许 AI 代你操作</h3>
+        <p class="prose-p">助手技术上能打开一个网站，不等于网站允许它自动访问。网站可能限制自动浏览、账号登录、比价或下单。限制既可能出于安全和使用条款，也可能与交易入口、广告收入及用户数据有关，不能把所有拦截都归为技术故障。</p>
+        <p class="prose-p">据相关报道，亚马逊在 2026 年 9 月 21 日限制了 Muse 的访问，并以未经授权的 AI 访问违反使用条款为由给出提示。如果遇到 <strong>403</strong>，通常表示服务器拒绝这次访问；并不意味着换个提示词就能解决。是否恢复支持、哪些操作获准，应查看网站和助手服务的最新说明。</p>
+        <p class="prose-p">在明确支持的合作服务中，购物流程可能更顺畅，文中举出的例子包括 Shopify 商店、Walmart、Best Buy、Expedia 和 Instacart。但“支持某个平台”也不等于平台上的每个商户、地区和功能都可用。涉及付费内容、验证码或账号权限时，应遵守相关服务规则，而不是尝试绕过限制。</p>
+        <p class="prose-p">自行搭建 OpenClaw 或 Hermes，能选择不同的浏览器和运行环境，但<strong>不保证避开网站的自动化检测，也不会自动获得额外访问权限</strong>。它们的主要优势是可配置程度更高，而不是“任何网站都能进”。</p>
+        <p class="prose-p">另一个容易忽略的限制是文件格式。生成一个能在网页里看的演示页面，与生成可以继续编辑的 PowerPoint 文件，并不是一回事。按本文所述版本，Muse 可提供网页、PDF、Word 文档（DOCX）和表格数据文件（CSV）等结果，但不原生输出可编辑的 PowerPoint 文件（PPTX）。如果这类文件是刚需，应先用自己的真实任务试一下。</p>
+        <p class="prose-p">OpenClaw 与 Hermes 可以通过安装额外工具，扩展到制作幻灯片、处理视频或修改项目文件。自由度更高，也意味着要自行检查工具是否可靠、权限是否合适、输出是否正确。能安装更多工具，不等于所有功能开箱即用。</p>
+      </section>
+
+      <section id="section-5" class="report-section glossy-card">
+        <div class="section-Header-tag">第 05 章 · 如何选择</div>
+        <h2 class="section-title">根据需求选择，不必先分出谁更先进</h2>
+        <p class="prose-p">Muse 与“装了 OpenClaw 的云电脑”都能利用远程计算资源，但交给用户的东西不同：一个主要提供整理好的使用入口和平台管理的服务，另一个让用户自己组合运行环境、模型和工具。是否有图形界面，并不足以概括它们的区别。</p>
+        <p class="prose-p">选择前，先想清楚三件事：<strong>你愿意花多少时间配置和维护？必须连接哪些应用、生成什么文件？愿意让哪些数据离开自己的设备？</strong>答案往往比功能数量或流行程度更有参考价值。</p>
+        <div class="table-wrapper">
+          <table class="glossy-table">
+            <thead><tr><th>你的主要需求</th><th>可以优先了解</th><th>为什么适合</th><th>使用前先确认</th></tr></thead>
+            <tbody>
+              <tr><td class="td-dim">主要处理日常事务、旅行、购物或轻量办公，不想维护服务器</td><td><span class="th-badge badge-blue">Meta Muse</span><br><small>网页、手机或 Mac</small></td><td>上手步骤少；浏览器、任务进度和授权确认集中在一个界面中；可连接常用应用。</td><td>检查数据控制和应用授权；确认目标网站是否支持；留意人物档案与模型选择限制。订阅前比较网页端和 iOS 端价格。</td></tr>
+              <tr><td class="td-dim">需要连接很多聊天平台，愿意自己配置或有人提供技术支持</td><td><span class="th-badge badge-amber">OpenClaw</span><br><small>自行搭建或选择托管服务</small></td><td>聊天平台和社区技能选择多；可按任务选择模型；记忆文件可以自己查看和修改。</td><td>及时更新、为远程访问设置身份验证、审查插件权限。需要远程桌面时要额外配置，并测试任务能否及时停止。</td></tr>
+              <tr><td class="td-dim">经常处理代码或重复工作，希望复用任务经验，能接受终端操作</td><td><span class="th-badge badge-cyan">Hermes Agent</span><br><small>本地或支持休眠的云服务</small></td><td>可把重复任务整理成技能；便于查看文件改动和恢复历史状态；部分云环境能在空闲时休眠。</td><td>预留配置时间；确认记忆服务和模型的数据去向；计算模型费用，不能把约 5 美元的运行费当作总费用。</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="callout-glossy-blue"><div class="callout-title">一个稳妥的起点</div><p>先用不含敏感信息、不会产生付款的小任务试用，例如整理公开资料。确认结果、操作记录和停止功能符合预期后，再逐项增加授权。<strong>省心与自由各有价值，但都不应以看不清权限和数据去向为代价。</strong></p></div>
+      </section>
+    </article>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div><strong>Meta Muse、OpenClaw 与 Hermes Agent 使用指南</strong><p>下载网页包后可解包阅读；在线字体和图表功能可能需要网络连接。</p></div>
+      <button id="btn-footer-tar" class="btn-glossy-blue">下载完整网页包 (.tar)</button>
+    </div>
+  </footer>
+  <script src="js/app.js"></script>
+</body>
+</html>

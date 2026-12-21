@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 560" width="1200" height="560">
+  <defs>
+    <filter id="card-shadow" x="-4%" y="-4%" width="108%" height="112%">
+      <feDropShadow dx="0" dy="2" stdDeviation="4" flood-color="#0F172A" flood-opacity="0.05"/>
+    </filter>
+  </defs>
+
+  <rect width="1200" height="560" rx="16" fill="#F8FAFC"/>
+  <text x="48" y="52" font-family="'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif" font-size="22" font-weight="600" fill="#0F172A">云端 Agent（OpenClaw on K8s）接入 Happy 的四条路线</text>
+  <text x="48" y="78" font-family="'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif" font-size="14" fill="#64748B">按“上手速度 → 独立在线 → 零端口暴露 → 全链路私有化”递进，按需选择即可</text>
+
+  <!-- Card A -->
+  <rect x="48" y="108" width="264" height="412" rx="12" fill="#FFFFFF" stroke="#BFDBFE" stroke-width="1.8" filter="url(#card-shadow)"/>
+  <rect x="48" y="108" width="264" height="8" rx="4" fill="#007AFF"/>
+  <rect x="68" y="132" width="76" height="24" rx="12" fill="#DBEAFE"/>
+  <text x="106" y="148" text-anchor="middle" font-family="'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif" font-size="12" font-weight="600" fill="#1D4ED8">最快上手</text>
+  <text x="68" y="182" font-family="'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif" font-size="17" font-weight="600" fill="#0F172A">路径 A：本机远程桥接</text>
+  <text x="68" y="206" font-family="'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif" font-size="12.5" fill="#64748B">ACP 或 MCP 连入集群网关</text>
+  <line x1="68" y1="224" x2="292" y2="224" stroke="#E2E8F0"/>
+  <text x="68" y="250" font-family="'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif" font-size="12.5" font-weight="600" fill="#334155">连接链路</text>
+  <rect x="68" y="262" width="224" height="62" rx="8" fill="#F8FAFC" stroke="#E2E8F0"/>
+  <text x="180" y="286" text-anchor="middle" font-family="'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif" font-size="12" fill="#1E293B">Desktop / 手机 → 本机 Happy</text>
+  <text x="180" y="308" text-anchor="middle" font-family="'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif" font-size="12" fill="#007AFF">→ 加密网关 → K8s OpenClaw</text>
+  <text x="68" y="352" font-family="'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif" font-size="12.5" fill="#334155">• 支持端：Desktop + 手机 App</text>
+  <text x="68" y="378" font-family="'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif" font-size="12.5" fill="#334155">• 集群改动：零（仅开放网关）</text>
+  <text x="68" y="404" font-family="'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif" font-size="12.5" fill="#334155">• 电脑关机：不可用（依赖本机）</text>
+  <text x="68" y="430" font-family="'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif" font-size="12.5" fill="#334155">• 手机同步：默认走官方加密中继</text>
+  <rect x="68" y="458" width="224" height="42" rx="8" fill="#EFF6FF"/>
+  <text x="180" y="483" text-anchor="middle" font-family="'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif" font-size="12" font-weight="600" fill="#1E40AF">适合：几分钟内先跑通日常使用</text>
+
+  <!-- Card B -->
+  <rect x="328" y="108" width="264" height="412" rx="12" fill="#FFFFFF" stroke="#86EFAC" stroke-width="1.8" filter="url(#card-shadow)"/>
+  <rect x="328" y="108" width="264" height="8" rx="4" fill="#16A34A"/>
+  <rect x="348" y="132" width="76" height="24" rx="12" fill="#DCFCE7"/>
+  <text x="386" y="148" text-anchor="middle" font-family="'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif" font-size="12" font-weight="600" fill="#15803D">推荐主力</text>
+  <text x="348" y="182" font-family="'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif" font-size="17" font-weight="600" fill="#0F172A">路径 B：集群驻留节点</text>
+  <text x="348" y="206" font-family="'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif" font-size="12.5" fill="#64748B">K8s 内直接跑 Happy 远程节点</text>
+  <line x1="348" y1="224" x2="572" y2="224" stroke="#E2E8F0"/>
+  <text x="348" y="250" font-family="'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif" font-size="12.5" font-weight="600" fill="#334155">连接链路</text>
+  <rect x="348" y="262" width="224" height="62" rx="8" fill="#F8FAFC" stroke="#E2E8F0"/>
+  <text x="460" y="286" text-anchor="middle" font-family="'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif" font-size="12" fill="#1E293B">Desktop / 手机 → 集群 Happy 节点</text>
+  <text x="460" y="308" text-anchor="middle" font-family="'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif" font-size="12" fill="#15803D">→ 内网直连 K8s OpenClaw</text>
+  <text x="348" y="352" font-family="'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif" font-size="12.5" fill="#334155">• 支持端：Desktop + 手机 App</text>
+  <text x="348" y="378" font-family="'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif" font-size="12.5" fill="#334155">• 集群改动：部署一个常驻容器</text>
+  <text x="348" y="404" font-family="'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif" font-size="12.5" fill="#15803D">• 电脑关机：照常可用（24h 在线）</text>
+  <text x="348" y="430" font-family="'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif" font-size="12.5" fill="#334155">• Desktop 端可零依赖自有域名直连</text>
+  <rect x="348" y="458" width="224" height="42" rx="8" fill="#F0FDF4"/>
+  <text x="460" y="483" text-anchor="middle" font-family="'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif" font-size="12" font-weight="600" fill="#166534">适合：多机统一管理 + 全天在线</text>
+
+  <!-- Card C -->
+  <rect x="608" y="108" width="264" height="412" rx="12" fill="#FFFFFF" stroke="#FDE68A" stroke-width="1.8" filter="url(#card-shadow)"/>
+  <rect x="608" y="108" width="264" height="8" rx="4" fill="#D97706"/>
+  <rect x="628" y="132" width="88" height="24" rx="12" fill="#FEF3C7"/>
+  <text x="672" y="148" text-anchor="middle" font-family="'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif" font-size="12" font-weight="600" fill="#B45309">零公网入站</text>
+  <text x="628" y="182" font-family="'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif" font-size="17" font-weight="600" fill="#0F172A">路径 C：容器轻量客户端</text>
+  <text x="628" y="206" font-family="'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif" font-size="12.5" fill="#64748B">容器内主动出站连接中继</text>
+  <line x1="628" y1="224" x2="852" y2="224" stroke="#E2E8F0"/>
+  <text x="628" y="250" font-family="'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif" font-size="12.5" font-weight="600" fill="#334155">连接链路</text>
+  <rect x="628" y="262" width="224" height="62" rx="8" fill="#F8FAFC" stroke="#E2E8F0"/>
+  <text x="740" y="286" text-anchor="middle" font-family="'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif" font-size="12" fill="#1E293B">手机 App ⇄ 官方加密中继</text>
+  <text x="740" y="308" text-anchor="middle" font-family="'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif" font-size="12" fill="#B45309">⇄ 容器内 Happy CLI</text>
+  <text x="628" y="352" font-family="'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif" font-size="12.5" fill="#334155">• 支持端：仅手机 App / 网页版</text>
+  <text x="628" y="378" font-family="'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif" font-size="12.5" fill="#334155">• 无需公网域名与入站端口</text>
+  <text x="628" y="404" font-family="'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif" font-size="12.5" fill="#334155">• 电脑关机：照常可用</text>
+  <text x="628" y="430" font-family="'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif" font-size="12.5" fill="#B45309">• 需先实测 CLI 支持目标 Agent</text>
+  <rect x="628" y="458" width="224" height="42" rx="8" fill="#FFFBEB"/>
+  <text x="740" y="483" text-anchor="middle" font-family="'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif" font-size="12" font-weight="600" fill="#92400E">适合：仅用手机遥控无公网容器</text>
+
+  <!-- Card D -->
+  <rect x="888" y="108" width="264" height="412" rx="12" fill="#FFFFFF" stroke="#C4B5FD" stroke-width="1.8" filter="url(#card-shadow)"/>
+  <rect x="888" y="108" width="264" height="8" rx="4" fill="#7C3AED"/>
+  <rect x="908" y="132" width="88" height="24" rx="12" fill="#EDE9FE"/>
+  <text x="952" y="148" text-anchor="middle" font-family="'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif" font-size="12" font-weight="600" fill="#6D28D9">全链路私有</text>
+  <text x="908" y="182" font-family="'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif" font-size="17" font-weight="600" fill="#0F172A">路径 D：自建中继中心</text>
+  <text x="908" y="206" font-family="'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif" font-size="12.5" fill="#64748B">自有域名托管开源中继服务</text>
+  <line x1="908" y1="224" x2="1132" y2="224" stroke="#E2E8F0"/>
+  <text x="908" y="250" font-family="'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif" font-size="12.5" font-weight="600" fill="#334155">连接链路</text>
+  <rect x="908" y="262" width="224" height="62" rx="8" fill="#F8FAFC" stroke="#E2E8F0"/>
+  <text x="1020" y="286" text-anchor="middle" font-family="'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif" font-size="12" fill="#1E293B">手机 App ⇄ 自建中继域名</text>
+  <text x="1020" y="308" text-anchor="middle" font-family="'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif" font-size="12" fill="#6D28D9">⇄ 各服务器 / 容器客户端</text>
+  <text x="908" y="352" font-family="'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif" font-size="12.5" fill="#334155">• 支持端：手机 App（统一指向）</text>
+  <text x="908" y="378" font-family="'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif" font-size="12.5" fill="#6D28D9">• 官方服务依赖：完全为零</text>
+  <text x="908" y="404" font-family="'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif" font-size="12.5" fill="#334155">• 账号机制：私钥与密文全归自管</text>
+  <text x="908" y="430" font-family="'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif" font-size="12.5" fill="#334155">• 运维成本：需维护域名与中继</text>
+  <rect x="908" y="458" width="224" height="42" rx="8" fill="#F5F3FF"/>
+  <text x="1020" y="483" text-anchor="middle" font-family="'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif" font-size="12" font-weight="600" fill="#5B21B6">适合：高合规要求与企业内网</text>
+</svg>

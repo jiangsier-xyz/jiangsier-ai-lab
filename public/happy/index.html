@@ -1,0 +1,819 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>使用 Happy 连接你的 Agents</title>
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('happy-guide-theme');
+        if (saved === 'light' || saved === 'dark') {
+          document.documentElement.dataset.theme = saved;
+        }
+      } catch (e) {}
+    })();
+  </script>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --app-surface: var(--color-background-primary, light-dark(#ffffff, #1c1c1e));
+      --app-raised: var(--color-background-secondary, light-dark(#f7f8fa, #252528));
+      --app-text: var(--color-text-primary, light-dark(#111827, #f3f4f6));
+      --app-muted: var(--color-text-secondary, light-dark(#4b5563, #a1a1aa));
+      --app-faint: var(--color-text-tertiary, light-dark(#6b7280, #71717a));
+      --app-border: var(--color-border-primary, light-dark(#e5e7eb, #303036));
+      --app-accent: var(--color-ring-primary, light-dark(#007aff, #0a84ff));
+      --app-accent-soft: color-mix(in srgb, var(--app-accent) 11%, var(--app-surface));
+      --app-code-bg: var(--happy-code-background, light-dark(#f6f8fa, #14171c));
+      --app-font: var(--font-sans, 'PingFang SC', 'Hiragino Sans GB', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif);
+      --app-mono: var(--font-mono, 'SF Mono', ui-monospace, Menlo, Monaco, monospace);
+    }
+
+    :root[data-theme="light"] {
+      color-scheme: light;
+      --app-surface: #ffffff;
+      --app-raised: #f7f8fa;
+      --app-text: #111827;
+      --app-muted: #4b5563;
+      --app-faint: #6b7280;
+      --app-border: #e5e7eb;
+      --app-accent: #007aff;
+      --app-code-bg: #f6f8fa;
+    }
+
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+      --app-surface: #1c1c1e;
+      --app-raised: #252528;
+      --app-text: #f3f4f6;
+      --app-muted: #a1a1aa;
+      --app-faint: #71717a;
+      --app-border: #303036;
+      --app-accent: #0a84ff;
+      --app-code-bg: #14171c;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--app-surface);
+      color: var(--app-text);
+      font-family: var(--app-font);
+      font-size: 15px;
+      line-height: 1.7;
+      font-synthesis: none;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .layout {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 40px 24px 80px;
+    }
+
+    header.doc-header {
+      padding-bottom: 24px;
+      border-bottom: 1px solid var(--app-border);
+      margin-bottom: 32px;
+    }
+
+    .header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+
+    .eyebrow {
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      color: var(--app-accent);
+    }
+
+    .theme-toggle {
+      appearance: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--app-border);
+      background: var(--app-raised);
+      color: var(--app-muted);
+      font-family: var(--app-font);
+      font-size: 12px;
+      font-weight: 500;
+      line-height: 1.2;
+      cursor: pointer;
+      transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
+    }
+
+    .theme-toggle:hover {
+      color: var(--app-accent);
+      border-color: var(--app-accent);
+      background: var(--app-accent-soft);
+    }
+
+    .theme-toggle:focus-visible {
+      outline: 2px solid var(--app-accent);
+      outline-offset: 2px;
+    }
+
+    .theme-toggle svg {
+      width: 14px;
+      height: 14px;
+      flex-shrink: 0;
+    }
+
+    h1 {
+      font-size: 28px;
+      line-height: 1.3;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      margin: 0 0 12px;
+    }
+
+    .lead {
+      font-size: 15px;
+      color: var(--app-muted);
+      margin: 0 0 18px;
+      max-width: 780px;
+    }
+
+    .lead-source {
+      display: block;
+      margin-top: 8px;
+      font-size: 13px;
+      color: var(--app-faint);
+    }
+
+    .lead-source a {
+      color: var(--app-accent);
+      text-decoration: none;
+      word-break: break-all;
+    }
+
+    .lead-source a:hover {
+      text-decoration: underline;
+    }
+
+    section a {
+      color: var(--app-accent);
+      text-decoration: none;
+    }
+
+    section a:hover {
+      text-decoration: underline;
+    }
+
+    nav.toc {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    nav.toc a {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--app-muted);
+      text-decoration: none;
+      padding: 4px 10px;
+      border: 1px solid var(--app-border);
+      border-radius: 6px;
+      transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
+    }
+
+    nav.toc a:hover {
+      color: var(--app-accent);
+      border-color: var(--app-accent);
+      background: var(--app-accent-soft);
+    }
+
+    section {
+      margin-top: 40px;
+      padding-top: 28px;
+      border-top: 1px solid var(--app-border);
+    }
+
+    section:first-of-type {
+      margin-top: 0;
+      padding-top: 0;
+      border-top: none;
+    }
+
+    h2 {
+      font-size: 20px;
+      line-height: 1.35;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      margin: 0 0 14px;
+    }
+
+    h3 {
+      font-size: 16px;
+      line-height: 1.4;
+      font-weight: 600;
+      margin: 24px 0 10px;
+    }
+
+    p {
+      margin: 0 0 12px;
+    }
+
+    ul, ol {
+      margin: 0 0 14px;
+      padding-left: 20px;
+    }
+
+    li {
+      margin-bottom: 6px;
+    }
+
+    figure {
+      margin: 20px 0 24px;
+      padding: 0;
+    }
+
+    figure img {
+      display: block;
+      width: 100%;
+      height: auto;
+      border-radius: 10px;
+      border: 1px solid var(--app-border);
+      background: #f8fafc;
+    }
+
+    figcaption {
+      margin-top: 8px;
+      font-size: 12px;
+      color: var(--app-faint);
+    }
+
+    figure.showcase img {
+      background: #141416;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.14);
+    }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 24px;
+      margin: 18px 0 22px;
+    }
+
+    @media (max-width: 720px) {
+      .two-col { grid-template-columns: 1fr; }
+    }
+
+    .col-block {
+      border-top: 2px solid var(--app-border);
+      padding-top: 14px;
+    }
+
+    .col-block.primary {
+      border-top-color: var(--app-accent);
+    }
+
+    .tag {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--app-raised);
+      color: var(--app-muted);
+      border: 1px solid var(--app-border);
+      margin-left: 6px;
+      vertical-align: middle;
+    }
+
+    .tag.accent {
+      background: var(--app-accent-soft);
+      color: var(--app-accent);
+      border-color: color-mix(in srgb, var(--app-accent) 30%, transparent);
+    }
+
+    pre {
+      margin: 12px 0 16px;
+      padding: 14px 16px;
+      background: var(--app-code-bg);
+      border: 1px solid var(--app-border);
+      border-radius: 8px;
+      overflow-x: auto;
+      font-family: var(--app-mono);
+      font-size: 13px;
+      line-height: 1.55;
+    }
+
+    code {
+      font-family: var(--app-mono);
+      font-size: 0.9em;
+      background: var(--app-code-bg);
+      padding: 1px 5px;
+      border-radius: 4px;
+    }
+
+    pre code {
+      background: none;
+      padding: 0;
+      font-size: inherit;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      margin: 16px 0 22px;
+      border: 1px solid var(--app-border);
+      border-radius: 8px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      line-height: 1.55;
+      min-width: 700px;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--app-border);
+      vertical-align: top;
+    }
+
+    th {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--app-muted);
+      background: var(--app-raised);
+    }
+
+    tr:last-child td { border-bottom: none; }
+
+    .path-list {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 20px;
+      margin: 18px 0;
+    }
+
+    @media (max-width: 720px) {
+      .path-list { grid-template-columns: 1fr; }
+    }
+
+    .path-item {
+      padding: 16px 0 4px;
+      border-top: 1px solid var(--app-border);
+    }
+
+    .path-item h3 {
+      margin: 0 0 8px;
+    }
+
+    /* Interactive 30-second Advisor */
+    .advisor {
+      border: 1px solid var(--app-border);
+      border-radius: 10px;
+      padding: 20px;
+      background: var(--app-raised);
+      margin-top: 16px;
+    }
+
+    .advisor-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .advisor-btn {
+      appearance: none;
+      font-family: var(--app-font);
+      font-size: 13px;
+      font-weight: 500;
+      padding: 7px 12px;
+      border-radius: 6px;
+      border: 1px solid var(--app-border);
+      background: var(--app-surface);
+      color: var(--app-text);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .advisor-btn:hover {
+      border-color: var(--app-accent);
+    }
+
+    .advisor-btn[aria-selected="true"] {
+      background: var(--app-accent);
+      color: #ffffff;
+      border-color: var(--app-accent);
+    }
+
+    .advisor-panel {
+      background: var(--app-surface);
+      border: 1px solid var(--app-border);
+      border-radius: 8px;
+      padding: 16px 18px;
+      min-height: 156px;
+    }
+
+    .advisor-panel h4 {
+      margin: 0 0 8px;
+      font-size: 15px;
+      font-weight: 600;
+    }
+
+    .advisor-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      font-size: 12px;
+      color: var(--app-muted);
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid var(--app-border);
+    }
+
+    .muted { color: var(--app-muted); }
+
+    .rollout-tips {
+      margin-top: 20px;
+      padding: 14px 18px;
+      border-left: 3px solid var(--app-accent);
+      background: var(--app-raised);
+      border-radius: 0 8px 8px 0;
+    }
+
+    .rollout-tips h3 {
+      margin: 0 0 8px;
+      font-size: 14px;
+    }
+
+    .rollout-tips ul {
+      margin: 0;
+      font-size: 14px;
+      color: var(--app-muted);
+    }
+
+    .rollout-tips li:last-child {
+      margin-bottom: 0;
+    }
+
+    footer {
+      margin-top: 48px;
+      padding-top: 16px;
+      border-top: 1px solid var(--app-border);
+      font-size: 12px;
+      color: var(--app-faint);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+  </style>
+</head>
+<body>
+  <div class="layout">
+    <header class="doc-header">
+      <div class="header-top">
+        <div class="eyebrow">HAPPY CONNECT GUIDE · DESKTOP &amp; MOBILE APP</div>
+        <button type="button" class="theme-toggle" id="theme-toggle" aria-label="切换浅色或深色主题">
+          <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+          </svg>
+          <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+          <span class="theme-toggle-label">切换深色</span>
+        </button>
+      </div>
+      <h1>使用 Happy 连接你的 Agents</h1>
+      <p class="lead">
+        将分散在本地电脑（Antigravity、Qoder）与云端集群（OpenClaw on K8s）的 AI Agents 收拢到一个统一工作台。电脑端高效编排，手机端随时加密遥控，并一次看清各方案的服务依赖与账号边界。
+      </p>
+      <nav class="toc" aria-label="目录">
+        <a href="#mental-model">1. 核心心智</a>
+        <a href="#local-cli">2. 本地 CLI 接入</a>
+        <a href="#cloud-k8s">3. 云端 K8s 接入</a>
+        <a href="#comparison">4. 全方案与隐私对比</a>
+        <a href="#advisor">5. 30 秒选型器</a>
+      </nav>
+    </header>
+
+    <figure>
+      <img src="./assets/overview-architecture.svg" alt="Happy 统一连接本地与云端 Agents 全景图" />
+      <figcaption>图 1：Happy Desktop 与 Happy Mobile App 统一连接本地 Agent CLI 与云端集群服务的整体结构</figcaption>
+    </figure>
+
+    <section id="mental-model">
+      <h2>一、先建立整体认知：Happy 是怎么组织这些 Agents 的？</h2>
+      <p>
+        使用 Happy 连接多个外部 AI 工具时，记住三个核心机制就能顺畅上手：
+      </p>
+      <ul>
+        <li><strong>接入的是完整引擎</strong>：选普通大模型时由 Happy 自身流程驱动；选外部 Agent（如 Antigravity 或 Qoder）时，Happy 会直接运行那个工具完整的执行引擎，同时统一保存会话记录与任务状态。</li>
+        <li><strong>按“设备 → 对话与任务 → 选用引擎”组织</strong>：每台电脑或云服务器作为一台设备接进 Happy Desktop；在设备内围绕具体事务建立固定助手（Bot）或任务（Task），随时挑选或切换引擎（同一个对话中途切换引擎时，Happy 会自动整理上下文摘要完成交接），也可以让总控助手把专项任务委派给不同引擎在后台完成。</li>
+        <li><strong>本地执行、手机加密遥控</strong>：任务始终在实际承载 Agent 的机器上执行。在 Desktop 的 <strong>Mobile Access</strong> 扫码配对一次，手机 App 就能以端到端加密方式同步对话、发送指令、审批操作或中止运行。</li>
+      </ul>
+
+      <figure class="showcase">
+        <img src="./assets/desktop-ui-showcase.jpg" alt="Happy Desktop 实际界面效果图：展示设备区、Agent 区以及对话中随时切换 Harness 与模型套餐" />
+        <figcaption>图 2：Happy Desktop 实际效果图——最左侧为<strong>设备区</strong>（本机与多台云端/远程节点一键切换），中间侧边栏为 <strong>Agent 区</strong>（不同职责的 Bot），右侧对话底部可随时切换 <strong>Harness 与模型套餐</strong>（如 Antigravity / Acp Qoder / Gemini 4 Neon / qwen4-max）</figcaption>
+      </figure>
+    </section>
+
+    <section id="local-cli">
+      <h2>二、连接本地 Agent CLI：Antigravity 与 Qoder 实战</h2>
+      <p>
+        本机已安装的命令行 Agent 有两条标准接入路径：<strong>官方内置支持</strong>与<strong>开放 ACP（Agent 通信协议）通用接入</strong>。只需在 Happy 全局配置文件中登记并重载服务，就会立刻出现在桌面端与手机端的选用列表里。
+      </p>
+
+      <div class="two-col">
+        <div class="col-block primary">
+          <h3>案例 1：Antigravity <span class="tag accent">内置原生支持</span></h3>
+          <p class="muted">本机安装并登录 Antigravity CLI 后，在配置中开启即可自动探测模型与额度。</p>
+          <pre><code>[harnesses.antigravity]
+enabled = true</code></pre>
+          <ul>
+            <li><strong>自动发现模型与额度</strong>：重载后自动列出 Gemini 4 等可用模型并同步展示剩余额度。</li>
+            <li><strong>统一安全沙箱</strong>：保留 Antigravity 自身的推理与联网搜索能力，涉及本地文件与终端命令的操作统一走 Happy 的安全沙箱与审批机制。</li>
+          </ul>
+        </div>
+
+        <div class="col-block">
+          <h3>案例 2：Qoder <span class="tag">通用 ACP 协议</span></h3>
+          <p class="muted">支持开放 ACP 协议的命令行工具均可用通用方式接入，指定命令与协议参数即可。</p>
+          <pre><code>[harnesses.qoder]
+type = "acp"
+name = "Qoder"
+command = "qodercli"
+args = ["--acp"]</code></pre>
+          <ul>
+            <li><strong>保留完整工具循环</strong>：Qoder 内部继续运行自身代理循环与已装技能，同时通过协议与 Happy 实时同步进展。</li>
+            <li><strong>审批级别自动联动</strong>：Happy 对话中的安全模式（自动审查 / 完全放行）会自动映射到 Qoder，需人工确认时同步弹到桌面与手机。</li>
+          </ul>
+        </div>
+      </div>
+
+      <p class="muted">
+        <strong>实用经验：</strong>① 若系统环境变量找不到 <code>qodercli</code>，将 <code>command</code> 写为可执行文件的完整安装位置即可。② 同一台电脑上的本地 Agent 共用本机已登录的企业命令行工具凭证，遇到文档或接口权限拒绝时直接核查本机工具自身账号授权。
+      </p>
+    </section>
+
+    <section id="cloud-k8s">
+      <h2>三、连接云上 Agent 服务：以 OpenClaw on K8s 为例</h2>
+      <p>
+        当 Agent 常驻在 Kubernetes 集群中时，核心选择在于：<strong>电脑是否需要常开</strong>、<strong>集群能否开放加密网关</strong>，以及<strong>是否需要同时在 Desktop 与 Mobile App 使用</strong>。
+      </p>
+
+      <figure>
+        <img src="./assets/cloud-paths.svg" alt="云端 OpenClaw on K8s 接入 Happy 的四条路线" />
+        <figcaption>图 3：云端 OpenClaw on K8s 接入 Happy 的四条实用路线对比</figcaption>
+      </figure>
+
+      <div class="path-list">
+        <div class="path-item">
+          <h3>路径 A：本机远程桥接 <span class="tag accent">最快上手</span></h3>
+          <p>集群通过 TLS 域名暴露 OpenClaw 网关（如 <code>wss://gw.your-domain</code>），签发独立访问凭证（建议采用可控权限的设备配对凭证，避免直接使用最高管理员密钥），在本机 Happy 里用远程命令注册为 ACP 引擎或 MCP 工具：</p>
+          <pre><code># 方式 1：作为 ACP 引擎接入
+openclaw acp --url wss://gw.your-domain \
+  --token-file &lt;凭证&gt; --session &lt;会话标识&gt;
+
+# 方式 2：作为 MCP 工具接入
+openclaw mcp serve --url wss://gw.your-domain \
+  --token-file &lt;凭证&gt;</code></pre>
+          <p class="muted">集群侧零改造，Desktop 与手机均立即可用；使用时需本机电脑保持开机在线。</p>
+        </div>
+
+        <div class="path-item">
+          <h3>路径 B：K8s 内常驻 Happy 节点 <span class="tag accent">推荐主力</span></h3>
+          <p>在 K8s 集群中运行一个独立的 Happy 远程节点（挂持久化卷），在内网直接连接同集群的 OpenClaw ACP 入口，无需把 OpenClaw 网关暴露到公网。</p>
+          <p>在 Desktop 服务器设置中将其添加为远程节点，同时开启 Mobile Access 扫码配对。参考项目：<a href="https://github.com/freechat-fun/freechat-happy" target="_blank" rel="noopener noreferrer">freechat-happy</a>。</p>
+          <p class="muted">合上本地电脑后，手机依然全天候直接指挥云端 OpenClaw，Desktop 也能多机统一切换。</p>
+        </div>
+
+        <div class="path-item">
+          <h3>路径 C：容器内跑轻量客户端 <span class="tag">零公网入站</span></h3>
+          <p>容器内安装 Happy 轻量 CLI 并启动守护进程，全链路纯出站连接加密中继，无需域名或入站端口。</p>
+          <p class="muted">主要同步至手机 App（不汇入 Desktop 侧边栏）；轻量 CLI 原生重点支持 Claude Code、Codex 等主流终端助手，对接 OpenClaw 前务必先在容器内实测当前版本是否原生支持对应启动子命令，未支持时优先改走标准 ACP（路径 A / B）。</p>
+        </div>
+
+        <div class="path-item">
+          <h3>路径 D：自建中继中心 <span class="tag">全链路私有</span></h3>
+          <p>使用自有域名部署开源 Happy 中继服务（Happy Server），配置独立主密钥，再把容器端服务地址与手机 App 服务器地址统一指向该域名。</p>
+          <p class="muted">连端到端加密密文的中转也完全留在自有设施内，适合高合规内网团队。</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="comparison">
+      <h2>四、全方案对比：官方服务依赖与账号机制</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>方案</th>
+              <th>可用终端</th>
+              <th>需本地开机</th>
+              <th>公网端口/域名</th>
+              <th>依赖 Happy 官方服务</th>
+              <th>需要 Happy 账号</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>本地直连</strong><br/><span class="muted">Antigravity / Qoder</span></td>
+              <td>Desktop + Mobile</td>
+              <td>需要</td>
+              <td>不需要</td>
+              <td>仅 Desktop：否<br/>手机同步：官方加密中继</td>
+              <td>Desktop：不需要<br/>Mobile：本地密钥配对</td>
+            </tr>
+            <tr>
+              <td><strong>路径 A：本机远程桥接</strong><br/><span class="muted">OpenClaw ACP / MCP</span></td>
+              <td>Desktop + Mobile</td>
+              <td>需要</td>
+              <td>需网关或内网转发</td>
+              <td>仅 Desktop：否<br/>手机同步：官方加密中继</td>
+              <td>Desktop：不需要<br/>Mobile：本地密钥配对</td>
+            </tr>
+            <tr>
+              <td><strong>路径 B：K8s 驻留节点</strong><br/><span class="muted">同集群 Happy 节点</span></td>
+              <td>Desktop + Mobile</td>
+              <td><strong>不需要</strong></td>
+              <td>自有域名或免账号隧道</td>
+              <td>Desktop 自有域名：否<br/>手机同步：官方加密中继</td>
+              <td>Desktop：不需要<br/>Mobile：本地密钥配对</td>
+            </tr>
+            <tr>
+              <td><strong>路径 C：容器轻量客户端</strong><br/><span class="muted">容器内 Happy CLI</span></td>
+              <td>仅 Mobile / 网页</td>
+              <td><strong>不需要</strong></td>
+              <td><strong>不需要</strong>（纯出站）</td>
+              <td>依赖官方加密中继</td>
+              <td>本地密钥配对</td>
+            </tr>
+            <tr>
+              <td><strong>路径 D：自建中继中心</strong><br/><span class="muted">自托管 Happy Server</span></td>
+              <td>仅 Mobile（统一指向）</td>
+              <td><strong>不需要</strong></td>
+              <td>需自有中继域名</td>
+              <td><strong>完全不依赖</strong></td>
+              <td><strong>完全不需要</strong></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="two-col">
+        <div class="col-block">
+          <h3>账号机制一次说清</h3>
+          <p>
+            个人使用 Happy Desktop 与单机远程节点时，完全依靠本地访问凭证通信，<strong>无需注册云端账号或绑定邮箱</strong>。手机 App 采用设备本地主密钥模式，扫码授权即可建立端到端加密信任关系。仅企业多人协同团队版需要接入组织身份认证。
+          </p>
+        </div>
+        <div class="col-block">
+          <h3>官方服务依赖边界</h3>
+          <p>
+            仅使用电脑端（本地或通过自有域名直连云端节点）时，<strong>全程零官方服务依赖</strong>。默认开启手机端同步时，消息经由官方零知识中继加密转发——中继仅处理密文、无法查看内容，但连通性依赖该中继；需彻底私有化时切换至<strong>路径 D</strong> 即可。
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section id="advisor">
+      <h2>五、30 秒场景选型器</h2>
+      <p class="muted">点击最符合你当前现状的场景，立刻查看推荐路线与落地要点：</p>
+
+      <div class="advisor">
+        <div class="advisor-tabs" role="tablist" aria-label="使用场景">
+          <button class="advisor-btn" role="tab" aria-selected="true" data-scene="local">主力在本地电脑</button>
+          <button class="advisor-btn" role="tab" aria-selected="false" data-scene="quick-cloud">想 5 分钟连上 K8s OpenClaw</button>
+          <button class="advisor-btn" role="tab" aria-selected="false" data-scene="always-on">合上电脑也要手机遥控云端</button>
+          <button class="advisor-btn" role="tab" aria-selected="false" data-scene="no-inbound">容器严禁开公网端口</button>
+          <button class="advisor-btn" role="tab" aria-selected="false" data-scene="private">100% 私有化零官方依赖</button>
+        </div>
+
+        <div class="advisor-panel" id="advisor-output" role="tabpanel"></div>
+      </div>
+
+      <div class="rollout-tips">
+        <h3>落地建议</h3>
+        <ul>
+          <li><strong>起步组合</strong>：先把电脑上的 <strong>Antigravity</strong> 和 <strong>Qoder</strong> 接进本机 Happy，再扫码连上手机端，立刻获得双端协同体验。</li>
+          <li><strong>云端平滑演进</strong>：连接云端 OpenClaw 时，先用<strong>路径 A（本机远程 ACP 桥接）</strong>快速跑通日常指令流；用顺手后，再在集群里补一个常驻节点升级为<strong>路径 B</strong>，实现全天候多机统一掌控。</li>
+        </ul>
+      </div>
+    </section>
+
+    <footer>
+      <span>使用 Happy 连接你的 Agents · 通用接入指南</span>
+      <span>支持浅色 / 深色主题，默认跟随系统并支持手动切换</span>
+    </footer>
+  </div>
+
+  <script>
+    (function initThemeToggle() {
+      const STORAGE_KEY = 'happy-guide-theme';
+      const root = document.documentElement;
+      const btn = document.getElementById('theme-toggle');
+      if (!btn) return;
+      const iconSun = btn.querySelector('.icon-sun');
+      const iconMoon = btn.querySelector('.icon-moon');
+      const label = btn.querySelector('.theme-toggle-label');
+      const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
+
+      function getEffectiveTheme() {
+        const explicit = root.dataset.theme;
+        if (explicit === 'light' || explicit === 'dark') return explicit;
+        return mediaQuery.matches ? 'dark' : 'light';
+      }
+
+      function syncButton() {
+        const isDark = getEffectiveTheme() === 'dark';
+        iconSun.style.display = isDark ? 'block' : 'none';
+        iconMoon.style.display = isDark ? 'none' : 'block';
+        label.textContent = isDark ? '切换浅色' : '切换深色';
+        btn.setAttribute('aria-label', isDark ? '切换到浅色主题' : '切换到深色主题');
+        btn.setAttribute('aria-pressed', String(isDark));
+      }
+
+      btn.addEventListener('click', () => {
+        const next = getEffectiveTheme() === 'dark' ? 'light' : 'dark';
+        root.dataset.theme = next;
+        try {
+          localStorage.setItem(STORAGE_KEY, next);
+        } catch (e) {}
+        syncButton();
+      });
+
+      if (typeof mediaQuery.addEventListener === 'function') {
+        mediaQuery.addEventListener('change', () => {
+          if (!root.dataset.theme) syncButton();
+        });
+      }
+
+      syncButton();
+    })();
+
+    const SCENES = {
+      local: {
+        title: '推荐：本地直连（Antigravity 内置 + Qoder ACP）+ 扫码连手机',
+        body: '在本机 Happy 配置中开启 Antigravity 并注册 Qoder 的 ACP 条目，重载后即可在 Desktop 里自由切换或派发子任务；在 Mobile Access 扫码绑定手机 App 后，离开工位也能随时遥控与审批。',
+        meta: ['支持端：Desktop + Mobile', '官方依赖：仅手机同步走加密中继', '账号需求：个人免注册']
+      },
+      'quick-cloud': {
+        title: '推荐：路径 A — 本机远程 ACP / MCP 桥接',
+        body: '保留现有 K8s 部署不变，通过安全域名（或先用本地端口转发）暴露 OpenClaw 网关，在本机配置 openclaw acp --url 或 openclaw mcp serve，再建一个名为 OpenClaw 的专属 Bot 即可在双端直接派活。',
+        meta: ['支持端：Desktop + Mobile', '电脑开机：需要', '上线耗时：约 5 分钟']
+      },
+      'always-on': {
+        title: '推荐：路径 B — 在 K8s 集群内常驻 Happy 远程节点',
+        body: '在 K8s 中部署一个带持久化卷的 Happy 远程节点，内网直连同集群 OpenClaw。Desktop 将其添加为远程服务器统一切换，手机端扫码绑定后 24 小时随时可用，完全不受本地电脑开关机影响。',
+        meta: ['支持端：Desktop + Mobile', '电脑开机：不需要', '公网暴露：无需暴露 OpenClaw 网关']
+      },
+      'no-inbound': {
+        title: '推荐：路径 C — 容器内跑 Happy 轻量客户端（先验证子命令）',
+        body: '当容器严禁任何入站端口且只需手机遥控时，可在容器内运行 Happy CLI 守护进程纯出站连中继。上手前务必先执行帮助命令确认支持目标 Agent；若需对接 OpenClaw，优先考虑集群内走标准 ACP 的路径 B。',
+        meta: ['支持端：仅 Mobile / 网页', '公网端口：零入站暴露', '电脑开机：不需要']
+      },
+      private: {
+        title: '推荐：路径 D — 自建中继中心（或 Desktop 走内网直连路径 B）',
+        body: '用自有域名部署开源 Happy Server 并配置独立主密钥，把所有容器客户端与手机 App 均指向自有域名，实现连加密中转流量在内的 100% 自主可控；如果只用电脑端，直接走内网域名连 K8s 里的 Happy 节点同样零官方依赖。',
+        meta: ['官方依赖：完全为零', '账号需求：完全不需要', '适用：高合规与企业内网']
+      }
+    };
+
+    const output = document.getElementById('advisor-output');
+    const buttons = document.querySelectorAll('.advisor-btn');
+
+    function renderScene(key) {
+      const s = SCENES[key];
+      output.innerHTML =
+        '<h4>' + s.title + '</h4>' +
+        '<p>' + s.body + '</p>' +
+        '<div class="advisor-meta">' +
+          s.meta.map(m => '<span>' + m + '</span>').join('') +
+        '</div>';
+    }
+
+    buttons.forEach(btn => {
+      btn.addEventListener('click', () => {
+        buttons.forEach(b => b.setAttribute('aria-selected', 'false'));
+        btn.setAttribute('aria-selected', 'true');
+        renderScene(btn.dataset.scene);
+      });
+    });
+
+    renderScene('local');
+  </script>
+</body>
+</html>

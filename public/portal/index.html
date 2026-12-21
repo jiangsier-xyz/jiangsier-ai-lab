@@ -364,16 +364,6 @@
       transform: translateX(4px);
     }
 
-    .gallery-empty {
-      padding: 72px 24px;
-      border: 1px dashed var(--page-border);
-      border-radius: 18px;
-      text-align: center;
-      color: var(--page-muted);
-      font-size: 14px;
-      letter-spacing: 0.04em;
-    }
-
     footer {
       margin-top: 44px;
       padding-top: 16px;
@@ -416,8 +406,81 @@
       </div>
     </header>
 
-    <main aria-label="研究专题导航">
-      <div class="gallery-empty">专题文章即将上线</div>
+    <main class="gallery-grid" aria-label="研究专题导航">
+      <a class="poster-card" href="/happy/" style="--spot: rgba(56, 189, 248, 0.28); --rim: rgba(56, 189, 248, 0.62); --cta: #60a5fa;">
+        <img class="poster-bg" src="/portal/assets/01-happy.webp" alt="Happy 多端连接 Agents" loading="eager" />
+        <div class="poster-scrim"></div>
+        <div class="poster-spot"></div>
+        <div class="poster-top">
+          <span class="poster-index">01</span>
+          <span class="poster-pill">多端编排</span>
+        </div>
+        <div class="poster-bottom">
+          <h2 class="poster-title">使用 Happy 连接你的 Agents</h2>
+          <p class="poster-desc">将本地 CLI 与云端集群收拢到一个工作台，手机随时加密遥控。</p>
+          <span class="poster-cta">进入专题 <span class="arrow">→</span></span>
+        </div>
+      </a>
+
+      <a class="poster-card" href="/agents-knowledge/" style="--spot: rgba(45, 212, 191, 0.28); --rim: rgba(45, 212, 191, 0.62); --cta: #2dd4bf;">
+        <img class="poster-bg" src="/portal/assets/02-knowledge.webp" alt="跨设备异构 Agents 共享知识库" loading="eager" />
+        <div class="poster-scrim"></div>
+        <div class="poster-spot"></div>
+        <div class="poster-top">
+          <span class="poster-index">02</span>
+          <span class="poster-pill">加密协同</span>
+        </div>
+        <div class="poster-bottom">
+          <h2 class="poster-title">异构 Agents 共享知识库</h2>
+          <p class="poster-desc">端到端加密云端知识中枢，私人笔记硬隔离，多助手按规矩接力。</p>
+          <span class="poster-cta">进入专题 <span class="arrow">→</span></span>
+        </div>
+      </a>
+
+      <a class="poster-card" href="/voice-call/" style="--spot: rgba(251, 113, 72, 0.3); --rim: rgba(251, 146, 60, 0.66); --cta: #fb923c;">
+        <img class="poster-bg" src="/portal/assets/03-voice.webp" alt="OpenClaw 实时语音秘书" loading="eager" />
+        <div class="poster-scrim"></div>
+        <div class="poster-spot"></div>
+        <div class="poster-top">
+          <span class="poster-index">03</span>
+          <span class="poster-pill">语音秘书</span>
+        </div>
+        <div class="poster-bottom">
+          <h2 class="poster-title">随时电联你的 AI 秘书</h2>
+          <p class="poster-desc">无需装 App，普通电话直通 OpenClaw，实时求助与重要来电提醒。</p>
+          <span class="poster-cta">进入专题 <span class="arrow">→</span></span>
+        </div>
+      </a>
+
+      <a class="poster-card" href="/muse/" style="--spot: rgba(129, 140, 248, 0.28); --rim: rgba(129, 140, 248, 0.64); --cta: #a5b4fc;">
+        <img class="poster-bg" src="/portal/assets/04-muse.webp" alt="三种 AI 助手怎么选" loading="lazy" />
+        <div class="poster-scrim"></div>
+        <div class="poster-spot"></div>
+        <div class="poster-top">
+          <span class="poster-index">04</span>
+          <span class="poster-pill">助手横评</span>
+        </div>
+        <div class="poster-bottom">
+          <h2 class="poster-title">三种 AI 助手怎么选</h2>
+          <p class="poster-desc">Meta Muse、OpenClaw 与 Hermes Agent 功能体验全景对比。</p>
+          <span class="poster-cta">进入专题 <span class="arrow">→</span></span>
+        </div>
+      </a>
+
+      <a class="poster-card" href="/blender/" style="--spot: rgba(192, 132, 252, 0.28); --rim: rgba(192, 132, 252, 0.64); --cta: #d8b4fe;">
+        <img class="poster-bg" src="/portal/assets/05-blender.webp" alt="用代码制作视频" loading="lazy" />
+        <div class="poster-scrim"></div>
+        <div class="poster-spot"></div>
+        <div class="poster-top">
+          <span class="poster-index">05</span>
+          <span class="poster-pill">图形工程</span>
+        </div>
+        <div class="poster-bottom">
+          <h2 class="poster-title">用代码制作视频</h2>
+          <p class="poster-desc">图形技术与视频制作交叉调研：技术路线、作品案例与落地方式。</p>
+          <span class="poster-cta">进入专题 <span class="arrow">→</span></span>
+        </div>
+      </a>
     </main>
 
     <footer>
