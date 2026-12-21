@@ -12,6 +12,13 @@ export default {
     const url = new URL(request.url);
     const { pathname } = url;
 
+    if (url.hostname === 'langauto.tech') {
+      const destination = new URL('https://lab.langauto.tech');
+      destination.pathname = pathname;
+      destination.search = url.search;
+      return Response.redirect(destination.toString(), 302);
+    }
+
     if (pathname === '/') {
       return env.ASSETS.fetch(new Request(new URL('/portal/', url), request));
     }
