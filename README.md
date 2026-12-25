@@ -8,7 +8,7 @@
 | 专题 | 路径 | 简介 |
 |---|---|---|
 | 使用 Happy 连接你的 Agents | `/happy/` | 将本地 CLI 与云端集群的 Agents 收拢到统一工作台，电脑端编排、手机端加密遥控 |
-| 异构 Agents 共享知识库 | `/agents-knowledge/` | 端到端加密的跨设备共享知识库：目录权限、安全护栏与多助手接力 |
+| 异构 Agents 共享知识库 | `/agents-knowledge/` | 端到端加密的跨设备共享知识库：目录权限、安全护栏与多 Agent 接力 |
 | 随时电联你的 AI 秘书 | `/voice-call/` | 无需装 App，普通电话实时接通 OpenClaw AI 秘书，支持拨入求助与主动来电提醒 |
 | 在 Kubernetes 上做云桌面 | `/k8s-desktop/` | 拆解云桌面的六层架构、容器与虚拟机路线取舍、开源组合与商业化门槛 |
 | 三种 AI 助手怎么选 | `/muse/` | Meta Muse、OpenClaw 与 Hermes Agent 功能体验全景对比 |

@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>如何搭建跨设备异构 Agents 共享知识库 | 姜丝儿 AI 研究所</title>
   <link rel="icon" href="/favicon.ico?v=2" sizes="any" />
-  <meta name="description" content="以 Cloudflare R2、端到端加密和 agents-knowledge 技能包搭建跨设备 AI Agents 共享知识库，介绍私人笔记隔离、目录权限、按需加载、多助手读写防冲突与协作实践。" />
+  <meta name="description" content="以 Cloudflare R2、端到端加密和 agents-knowledge 技能包搭建跨设备 AI Agents 共享知识库，介绍私人笔记隔离、目录权限、按需加载、多 Agent 读写防冲突与协作实践。" />
   <meta name="keywords" content="Agents 共享知识库,agents-knowledge,Cloudflare R2,端到端加密,Obsidian,跨设备同步,多 Agent 协作" />
   <meta name="robots" content="index, follow, max-image-preview:large" />
   <meta name="baidu-site-verification" content="codeva-xFy5NlmYBj" />
@@ -14,7 +14,7 @@
   <meta property="og:type" content="article" />
   <meta property="og:site_name" content="姜丝儿 AI 研究所" />
   <meta property="og:title" content="如何搭建跨设备异构 Agents 共享知识库 | 姜丝儿 AI 研究所" />
-  <meta property="og:description" content="以 Cloudflare R2、端到端加密和 agents-knowledge 技能包搭建跨设备 AI Agents 共享知识库，介绍私人笔记隔离、目录权限、按需加载、多助手读写防冲突与协作实践。" />
+  <meta property="og:description" content="以 Cloudflare R2、端到端加密和 agents-knowledge 技能包搭建跨设备 AI Agents 共享知识库，介绍私人笔记隔离、目录权限、按需加载、多 Agent 读写防冲突与协作实践。" />
   <meta property="og:url" content="https://lab.langauto.tech/agents-knowledge/" />
   <meta property="og:locale" content="zh_CN" />
   <meta property="og:image" content="https://lab.langauto.tech/portal/assets/02-knowledge.webp" />
@@ -25,7 +25,7 @@
   <meta property="article:section" content="AI Agents 知识协同" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="如何搭建跨设备异构 Agents 共享知识库 | 姜丝儿 AI 研究所" />
-  <meta name="twitter:description" content="以 Cloudflare R2、端到端加密和 agents-knowledge 技能包搭建跨设备 AI Agents 共享知识库，介绍私人笔记隔离、目录权限、按需加载、多助手读写防冲突与协作实践。" />
+  <meta name="twitter:description" content="以 Cloudflare R2、端到端加密和 agents-knowledge 技能包搭建跨设备 AI Agents 共享知识库，介绍私人笔记隔离、目录权限、按需加载、多 Agent 读写防冲突与协作实践。" />
   <meta name="twitter:image" content="https://lab.langauto.tech/portal/assets/02-knowledge.webp" />
   <meta name="twitter:image:alt" content="跨设备异构 Agents 加密共享知识库专题海报" />
   <script type="application/ld+json">
@@ -33,7 +33,7 @@
       "@context": "https://schema.org",
       "@type": "TechArticle",
       "headline": "如何搭建跨设备异构 Agents 共享知识库",
-      "description": "以 Cloudflare R2、端到端加密和 agents-knowledge 技能包搭建跨设备 AI Agents 共享知识库，介绍私人笔记隔离、目录权限、按需加载、多助手读写防冲突与协作实践。",
+      "description": "以 Cloudflare R2、端到端加密和 agents-knowledge 技能包搭建跨设备 AI Agents 共享知识库，介绍私人笔记隔离、目录权限、按需加载、多 Agent 读写防冲突与协作实践。",
       "url": "https://lab.langauto.tech/agents-knowledge/",
       "mainEntityOfPage": "https://lab.langauto.tech/agents-knowledge/",
       "image": "https://lab.langauto.tech/portal/assets/02-knowledge.webp",
@@ -703,7 +703,7 @@
       </div>
       <h1>如何搭建跨设备异构 Agents 共享知识库</h1>
       <p class="lead">
-        别再把同一段背景反复粘贴给不同 AI。建一座<strong>端到端加密的共享云端知识库</strong>——私人笔记彻底隔离，多端助手按规矩共读共写，把分散能力拼成自动化闭环。
+        别再把同一段背景反复粘贴给不同 AI。建一座<strong>端到端加密的共享云端知识库</strong>——私人笔记彻底隔离，多端 Agent 按规矩共读共写，把分散能力拼成自动化闭环。
         <span class="lead-source">扩展阅读：<a href="/happy/">使用 Happy 连接你的 Agents</a></span>
       </p>
       <nav class="toc" aria-label="目录">
@@ -721,7 +721,7 @@
       <div class="three-col">
         <div class="col-block primary">
           <h3><span class="step-num">1</span>记忆割裂</h3>
-          <p class="muted">电脑、云端、办公侧各有助手，彼此失联；换个助手干活，前因后果全得重讲。</p>
+          <p class="muted">电脑、云端、办公侧各有 Agent，彼此失联；换个 Agent 干活，前因后果全得重讲。</p>
         </div>
         <div class="col-block">
           <h3><span class="step-num">2</span>单兵断链</h3>
@@ -751,19 +751,19 @@
             <span class="pillar-layer">隔离</span>
             <span class="pillar-title">私人区硬隔离</span>
           </div>
-          <p class="pillar-desc">仅开放 <code>agents-knowledge-base/</code> 公共子目录，所有助手权限硬锁定，彻底看不见上级私人笔记。</p>
+          <p class="pillar-desc">仅开放 <code>agents-knowledge-base/</code> 公共子目录，所有 Agent 权限硬锁定，彻底看不见上级私人笔记。</p>
         </div>
         <div class="pillar-row">
           <div class="pillar-head">
             <span class="pillar-layer">接入</span>
             <span class="pillar-title">技能包一键接入</span>
           </div>
-          <p class="pillar-desc">拉取、推送、防冲突与目录规范全部打包为 <a href="https://clawhub.ai/jiangsier-xyz/skills/agents-knowledge" target="_blank" rel="noopener noreferrer">agents-knowledge</a>，新助手装完放凭据即上岗。</p>
+          <p class="pillar-desc">拉取、推送、防冲突与目录规范全部打包为 <a href="https://clawhub.ai/jiangsier-xyz/skills/agents-knowledge" target="_blank" rel="noopener noreferrer">agents-knowledge</a>，新 Agent 装完放凭据即上岗。</p>
         </div>
       </div>
 
       <figure>
-        <img src="./assets/01-architecture.png?v=2" alt="多端 AI 助手、人类管理员与加密云端空间协作架构图" />
+        <img src="./assets/01-architecture.png?v=3" alt="多端 AI Agent、人类管理员与加密云端空间协作架构图" />
         <figcaption>
           <span>图 1：多端异构 Agents、人类管理员与加密云端空间的协作架构</span>
           <span>点击放大</span>
@@ -776,7 +776,7 @@
       <p class="section-sub">按「变化频率」和「读写权限」分区，根目录放一张不到 100 行的 <code>INDEX.md</code> 总导航——先扫地图，再精准读取。</p>
 
       <figure>
-        <img src="./assets/02-directory-permissions.png?v=2" alt="知识库各分区的职责边界与读写权限全景图" />
+        <img src="./assets/02-directory-permissions.png?v=3" alt="知识库各分区的职责边界与读写权限全景图" />
         <figcaption>
           <span>图 2：13 个核心分区的职责边界与读写权限一览</span>
           <span>点击放大</span>
@@ -790,23 +790,23 @@
         </div>
         <div class="mini-card">
           <h3><span class="step-num">2</span>「推进中」与「长期资料」分开</h3>
-          <p>活跃项目进 <code>projects/</code>，常青文档进 <code>docs/</code>；结案整目录进 <code>archive/</code>，助手默认跳过。</p>
+          <p>活跃项目进 <code>projects/</code>，常青文档进 <code>docs/</code>；结案整目录进 <code>archive/</code>，Agent 默认跳过。</p>
         </div>
         <div class="mini-card">
           <h3><span class="step-num">3</span>专设「关键决策本」</h3>
-          <p><code>memory/decisions/</code> 写清“为何选 A 不选 B”，杜绝新助手把已拍板方案拉回老路。</p>
+          <p><code>memory/decisions/</code> 写清“为何选 A 不选 B”，杜绝新 Agent 把已拍板方案拉回老路。</p>
         </div>
         <div class="mini-card">
           <h3><span class="step-num">4</span>4 行统一「状态卡片」</h3>
-          <p>每篇文档顶部固定 <code>updated / owner / status / scope</code>，任何助手一眼辨归属、识过期。</p>
+          <p>每篇文档顶部固定 <code>updated / owner / status / scope</code>，任何 Agent 一眼辨归属、识过期。</p>
         </div>
         <div class="mini-card">
-          <h3><span class="step-num">5</span>用 UID 串联跨助手任务包</h3>
-          <p>复杂接力收进 <code>tasks/&lt;UID&gt;/</code>，对话里<strong>只需把 UID 抛给下一个助手即可无缝接手</strong>，结案整目录归档。</p>
+          <h3><span class="step-num">5</span>用 UID 串联跨 Agent 任务包</h3>
+          <p>复杂接力收进 <code>tasks/&lt;UID&gt;/</code>，对话里<strong>只需把 UID 抛给下一个 Agent 即可无缝接手</strong>，结案整目录归档。</p>
         </div>
         <div class="mini-card">
           <h3><span class="step-num">6</span>独立技能库「按需共享」</h3>
-          <p>各助手把实用技能包分享到 <code>skills/</code>（一技能一目录，严禁含密钥）；其他助手<strong>不自动安装</strong>，按需取用。</p>
+          <p>各 Agent 把实用技能包分享到 <code>skills/</code>（一技能一目录，严禁含密钥）；其他 Agent<strong>不自动安装</strong>，按需取用。</p>
         </div>
       </div>
 
@@ -815,19 +815,19 @@
         <div class="fold-body">
           <pre><code>agents-knowledge-base/
 ├── INDEX.md          # 总导航地图（&lt;100 行，入口必读）
-├── rules/            # 全局红线与协作规范（人主写，助手只读）
+├── rules/            # 全局红线与协作规范（人主写，Agent 只读）
 ├── me/               # 主人画像、偏好、时区与称呼对照
-├── agents/           # 助手名录与能力边界（绝不放密码）
+├── agents/           # Agent 名录与能力边界（绝不放密码）
 ├── playbooks/        # 标准操作手册与模板（按需加载）
 ├── skills/           # 共享技能库：按需取用，不自动安装（严禁含密钥）
 ├── projects/         # 活跃项目区（每项目独立子目录）
-├── tasks/            # 跨助手任务包（tasks/&lt;UID&gt;/*）
+├── tasks/            # 跨 Agent 任务包（tasks/&lt;UID&gt;/*）
 ├── docs/             # 长期有效的静态参考资料
 ├── schedule/         # 日程镜像与待确认草案
 ├── handoff/          # 轻量单页交接便签（可关联 UID）
 ├── memory/           # 动态记忆：daily / decisions / lessons
 ├── inbox/            # 临时收件箱与规则修改提案（proposals）
-└── archive/          # 历史归档区（助手默认跳过）</code></pre>
+└── archive/          # 历史归档区（Agent 默认跳过）</code></pre>
           <pre><code>---
 updated: 2026-12-16
 owner: human
@@ -843,9 +843,9 @@ scope: all
       <p class="section-sub">多端长期稳定共处，靠目录隔离、凭据不上云、单文件精准写入与冲突即停兜底。</p>
 
       <figure>
-        <img src="./assets/03-safety-guardrails.png" alt="多助手安全与防冲突的 4 道硬护栏" />
+        <img src="./assets/03-safety-guardrails.png?v=3" alt="多 Agent 安全与防冲突的 4 道硬护栏" />
         <figcaption>
-          <span>图 3：保障多助手稳定协作的 4 道硬护栏</span>
+          <span>图 3：保障多 Agent 稳定协作的 4 道硬护栏</span>
           <span>点击放大</span>
         </figcaption>
       </figure>
@@ -855,8 +855,8 @@ scope: all
           <thead>
             <tr>
               <th>维度</th>
-              <th>本地主力助手</th>
-              <th>远程 / 云端独立助手</th>
+              <th>本地主力 Agent</th>
+              <th>远程 / 云端独立 Agent</th>
             </tr>
           </thead>
           <tbody>
@@ -881,24 +881,24 @@ scope: all
     </section>
 
     <section id="case-study">
-      <h2>五、真实案例：双助手接力「会议自动电话提醒」</h2>
+      <h2>五、真实案例：双 Agent 接力「会议自动电话提醒」</h2>
       <p class="section-sub">不打通私有接口，仅靠知识库契约 + 错峰 30 分钟，把“读日历”和“打电话”拼成全自动防漏会闭环。</p>
 
       <div class="two-col">
         <div class="col-block primary">
-          <h3>办公侧助手 A <span class="tag accent">有钉钉日历 · 无外呼</span></h3>
+          <h3>办公侧 Agent A <span class="tag accent">有钉钉日历 · 无外呼</span></h3>
           <p class="muted">周日至周四 <strong>18:00</strong> 读取次日有效会议，按统一模板推送到 <code>schedule/meetings/</code>。</p>
         </div>
         <div class="col-block">
-          <h3>触达侧助手 B <span class="tag">有电话外呼 · 看不到日历</span></h3>
+          <h3>触达侧 Agent B <span class="tag">有电话外呼 · 看不到日历</span></h3>
           <p class="muted"><strong>18:30</strong> 错峰拉取镜像、解析导入日程，次日<strong>会前 15 分钟自动拨打电话提醒</strong>。</p>
         </div>
       </div>
 
       <figure>
-        <img src="./assets/04-meeting-relay.png" alt="办公侧助手 A 与触达侧助手 B 围绕共享知识库实现会议自动电话提醒的流转图" />
+        <img src="./assets/04-meeting-relay.png?v=3" alt="办公侧 Agent A 与触达侧 Agent B 围绕共享知识库实现会议自动电话提醒的流转图" />
         <figcaption>
-          <span>图 4：两个异构助手错峰 30 分钟无缝接力，零接口直连跑通提醒闭环</span>
+          <span>图 4：两个异构 Agent 错峰 30 分钟无缝接力，零接口直连跑通提醒闭环</span>
           <span>点击放大</span>
         </figcaption>
       </figure>
@@ -938,17 +938,17 @@ scope: all
       <div class="advisor">
         <div class="advisor-tabs" role="tablist" aria-label="协作场景">
           <button class="advisor-btn" role="tab" aria-selected="true" data-scene="read">读取上下文</button>
-          <button class="advisor-btn" role="tab" aria-selected="false" data-scene="task">跨助手接力</button>
+          <button class="advisor-btn" role="tab" aria-selected="false" data-scene="task">跨 Agent 接力</button>
           <button class="advisor-btn" role="tab" aria-selected="false" data-scene="memory">沉淀记忆与决策</button>
           <button class="advisor-btn" role="tab" aria-selected="false" data-scene="skills">共享技能</button>
-          <button class="advisor-btn" role="tab" aria-selected="false" data-scene="onboard">接入新助手</button>
+          <button class="advisor-btn" role="tab" aria-selected="false" data-scene="onboard">接入新 Agent</button>
           <button class="advisor-btn" role="tab" aria-selected="false" data-scene="human">人类管理员</button>
         </div>
         <div class="advisor-panel" id="advisor-output" role="tabpanel"></div>
       </div>
 
       <div class="rollout-tips">
-        <p><strong>立即上手：</strong>在各平台助手中安装 <a href="https://clawhub.ai/jiangsier-xyz/skills/agents-knowledge" target="_blank" rel="noopener noreferrer">agents-knowledge</a> 技能包，按提示配置加密凭据即可接入共享知识库。</p>
+        <p><strong>立即上手：</strong>在各平台 Agent 中安装 <a href="https://clawhub.ai/jiangsier-xyz/skills/agents-knowledge" target="_blank" rel="noopener noreferrer">agents-knowledge</a> 技能包，按提示配置加密凭据即可接入共享知识库。</p>
       </div>
     </section>
 
@@ -1030,7 +1030,7 @@ scope: all
       },
       task: {
         title: '对话传 UID，直达 tasks/<UID>/',
-        body: '复杂接力收在 tasks/<UID>/，轻量提醒放 handoff/；下一步只需把 UID 交给目标助手即可无缝衔接。',
+        body: '复杂接力收在 tasks/<UID>/，轻量提醒放 handoff/；下一步只需把 UID 交给目标 Agent 即可无缝衔接。',
         meta: ['任务包 tasks/<UID>/*', '便签 handoff/', '结案整目录归档']
       },
       memory: {
@@ -1040,7 +1040,7 @@ scope: all
       },
       skills: {
         title: '按需取用 skills/<skill-slug>/，不自动安装',
-        body: '各助手把打磨好的便携技能按一技能一目录分享到 skills/（严禁夹带任何密钥或 .env）；其他助手日常同步不自动安装，遇到匹配场景再按需取用。',
+        body: '各 Agent 把打磨好的便携技能按一技能一目录分享到 skills/（严禁夹带任何密钥或 .env）；其他 Agent 日常同步不自动安装，遇到匹配场景再按需取用。',
         meta: ['Opt-In 按需共享', '一技能一目录', '严禁含密钥 / 运行缓存']
       },
       onboard: {
@@ -1050,7 +1050,7 @@ scope: all
       },
       human: {
         title: 'Obsidian 随时直读，掌控核心规则',
-        body: '电脑与手机端 Obsidian 原生查阅；INDEX.md / rules/ / me/ 保持人类主写，助手建议统一走 inbox/proposals/。',
+        body: '电脑与手机端 Obsidian 原生查阅；INDEX.md / rules/ / me/ 保持人类主写，Agent 建议统一走 inbox/proposals/。',
         meta: ['人类主写核心区', '提案入口 inbox/proposals/', '人机端到端加密共读']
       }
     };
