@@ -1,0 +1,97 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 450" width="1200" height="450">
+  <defs>
+    <marker id="arr-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#007AFF"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#0D9488"/>
+    </marker>
+    <filter id="shadow" x="-4%" y="-4%" width="108%" height="112%">
+      <feDropShadow dx="0" dy="2" stdDeviation="4" flood-color="#0F172A" flood-opacity="0.06"/>
+    </filter>
+  </defs>
+
+  <rect width="1200" height="450" rx="16" fill="#F8FAFC"/>
+
+  <!-- Header -->
+  <text x="48" y="50" font-family="'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="22" font-weight="600" fill="#0F172A">一次连接背后发生了什么：5 步秒开云桌面</text>
+  <text x="48" y="76" font-family="'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="14" fill="#64748B">用户点击“打开桌面”的短短一两秒里，门户、调度中枢、K8s 与接入网关完成了接力配合</text>
+
+  <!-- 5 Step Cards -->
+  <!-- Step 1 -->
+  <rect x="48" y="110" width="196" height="176" rx="12" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.5" filter="url(#shadow)"/>
+  <circle cx="80" cy="140" r="14" fill="#007AFF"/>
+  <text x="80" y="145" text-anchor="middle" font-family="'PingFang SC', sans-serif" font-size="12" font-weight="700" fill="#FFFFFF">1</text>
+  <text x="104" y="145" font-family="'PingFang SC', sans-serif" font-size="15" font-weight="600" fill="#0F172A">门户登录</text>
+  <text x="66" y="178" font-family="'PingFang SC', sans-serif" font-size="12.5" fill="#475569">用户在浏览器登录账号，</text>
+  <text x="66" y="198" font-family="'PingFang SC', sans-serif" font-size="12.5" fill="#475569">点击申请一台云桌面。</text>
+  <rect x="66" y="238" width="160" height="28" rx="6" fill="#EFF6FF"/>
+  <text x="146" y="256" text-anchor="middle" font-family="'PingFang SC', sans-serif" font-size="11.5" font-weight="600" fill="#1D4ED8">门户完成身份校验</text>
+
+  <line x1="248" y1="198" x2="274" y2="198" stroke="#007AFF" stroke-width="2" marker-end="url(#arr-blue)"/>
+
+  <!-- Step 2 -->
+  <rect x="279" y="110" width="196" height="176" rx="12" fill="#FFFFFF" stroke="#BFDBFE" stroke-width="1.5" filter="url(#shadow)"/>
+  <circle cx="311" cy="140" r="14" fill="#007AFF"/>
+  <text x="311" y="145" text-anchor="middle" font-family="'PingFang SC', sans-serif" font-size="12" font-weight="700" fill="#FFFFFF">2</text>
+  <text x="335" y="145" font-family="'PingFang SC', sans-serif" font-size="15" font-weight="600" fill="#0F172A">预热池取机</text>
+  <text x="297" y="178" font-family="'PingFang SC', sans-serif" font-size="12.5" fill="#475569">会话中枢（Broker）</text>
+  <text x="297" y="198" font-family="'PingFang SC', sans-serif" font-size="12.5" fill="#475569">直接从 K8s 预热池挑出</text>
+  <text x="297" y="218" font-family="'PingFang SC', sans-serif" font-size="12.5" fill="#475569">一台已经开好待命的桌面。</text>
+  <rect x="297" y="238" width="160" height="28" rx="6" fill="#EFF6FF"/>
+  <text x="377" y="256" text-anchor="middle" font-family="'PingFang SC', sans-serif" font-size="11.5" font-weight="600" fill="#1D4ED8">绑定用户与实例地址</text>
+
+  <line x1="479" y1="198" x2="505" y2="198" stroke="#007AFF" stroke-width="2" marker-end="url(#arr-blue)"/>
+
+  <!-- Step 3 -->
+  <rect x="510" y="110" width="196" height="176" rx="12" fill="#FFFFFF" stroke="#FDE68A" stroke-width="1.5" filter="url(#shadow)"/>
+  <circle cx="542" cy="140" r="14" fill="#D97706"/>
+  <text x="542" y="145" text-anchor="middle" font-family="'PingFang SC', sans-serif" font-size="12" font-weight="700" fill="#FFFFFF">3</text>
+  <text x="566" y="145" font-family="'PingFang SC', sans-serif" font-size="15" font-weight="600" fill="#0F172A">签发临时令牌</text>
+  <text x="528" y="178" font-family="'PingFang SC', sans-serif" font-size="12.5" fill="#475569">调度中枢签发一张短时效</text>
+  <text x="528" y="198" font-family="'PingFang SC', sans-serif" font-size="12.5" fill="#475569">的“一次性连接令牌”，</text>
+  <text x="528" y="218" font-family="'PingFang SC', sans-serif" font-size="12.5" fill="#475569">下发给用户浏览器。</text>
+  <rect x="528" y="238" width="160" height="28" rx="6" fill="#FFFBEB"/>
+  <text x="608" y="256" text-anchor="middle" font-family="'PingFang SC', sans-serif" font-size="11.5" font-weight="600" fill="#B45309">用完即废，防越权连接</text>
+
+  <line x1="710" y1="198" x2="736" y2="198" stroke="#007AFF" stroke-width="2" marker-end="url(#arr-blue)"/>
+
+  <!-- Step 4 -->
+  <rect x="741" y="110" width="196" height="176" rx="12" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.5" filter="url(#shadow)"/>
+  <circle cx="773" cy="140" r="14" fill="#007AFF"/>
+  <text x="773" y="145" text-anchor="middle" font-family="'PingFang SC', sans-serif" font-size="12" font-weight="700" fill="#FFFFFF">4</text>
+  <text x="797" y="145" font-family="'PingFang SC', sans-serif" font-size="15" font-weight="600" fill="#0F172A">网关核验接通</text>
+  <text x="759" y="178" font-family="'PingFang SC', sans-serif" font-size="12.5" fill="#475569">浏览器持令牌连入网关，</text>
+  <text x="759" y="198" font-family="'PingFang SC', sans-serif" font-size="12.5" fill="#475569">网关验票放行，在机房内</text>
+  <text x="759" y="218" font-family="'PingFang SC', sans-serif" font-size="12.5" fill="#475569">网接通对应的桌面实例。</text>
+  <rect x="759" y="238" width="160" height="28" rx="6" fill="#F1F5F9"/>
+  <text x="839" y="256" text-anchor="middle" font-family="'PingFang SC', sans-serif" font-size="11.5" font-weight="600" fill="#334155">桌面本身隐身在内网</text>
+
+  <line x1="941" y1="198" x2="967" y2="198" stroke="#0D9488" stroke-width="2" marker-end="url(#arr-teal)"/>
+
+  <!-- Step 5 -->
+  <rect x="972" y="110" width="180" height="176" rx="12" fill="#F0FDFA" stroke="#5EEAD4" stroke-width="1.5" filter="url(#shadow)"/>
+  <circle cx="1004" cy="140" r="14" fill="#0D9488"/>
+  <text x="1004" y="145" text-anchor="middle" font-family="'PingFang SC', sans-serif" font-size="12" font-weight="700" fill="#FFFFFF">5</text>
+  <text x="1028" y="145" font-family="'PingFang SC', sans-serif" font-size="15" font-weight="600" fill="#0F172A">双向流式互动</text>
+  <text x="990" y="178" font-family="'PingFang SC', sans-serif" font-size="12.5" fill="#134E4A">云端持续推回画面与声音，</text>
+  <text x="990" y="198" font-family="'PingFang SC', sans-serif" font-size="12.5" fill="#134E4A">本地实时回传键盘、鼠标</text>
+  <text x="990" y="218" font-family="'PingFang SC', sans-serif" font-size="12.5" fill="#134E4A">与剪贴板外设操作。</text>
+  <rect x="990" y="238" width="144" height="28" rx="6" fill="#CCFBF1"/>
+  <text x="1062" y="256" text-anchor="middle" font-family="'PingFang SC', sans-serif" font-size="11.5" font-weight="600" fill="#0F766E">丝滑操作云端电脑</text>
+
+  <!-- Two Key Design Highlights at Bottom -->
+  <rect x="48" y="314" width="540" height="104" rx="12" fill="#FFFFFF" stroke="#BFDBFE" stroke-width="1.5"/>
+  <rect x="66" y="332" width="102" height="24" rx="12" fill="#EFF6FF"/>
+  <text x="117" y="348" text-anchor="middle" font-family="'PingFang SC', sans-serif" font-size="12" font-weight="600" fill="#1D4ED8">速度巧思 · 预热池</text>
+  <text x="180" y="349" font-family="'PingFang SC', sans-serif" font-size="14.5" font-weight="600" fill="#0F172A">开机等待从几十秒压到 1–2 秒</text>
+  <text x="66" y="378" font-family="'PingFang SC', sans-serif" font-size="12.5" fill="#475569">系统提前在后台拉起一批空白桌面待命，用户点击时立刻认领并挂上个人云盘，</text>
+  <text x="66" y="398" font-family="'PingFang SC', sans-serif" font-size="12.5" fill="#475569">同时后台默默补齐新的待命实例，彻底消除“点击后盯着进度条等开机”的烦躁感。</text>
+
+  <rect x="612" y="314" width="540" height="104" rx="12" fill="#FFFFFF" stroke="#FDE68A" stroke-width="1.5"/>
+  <rect x="630" y="332" width="124" height="24" rx="12" fill="#FFFBEB"/>
+  <text x="692" y="348" text-anchor="middle" font-family="'PingFang SC', sans-serif" font-size="12" font-weight="600" fill="#B45309">安全巧思 · 一次性令牌</text>
+  <text x="766" y="349" font-family="'PingFang SC', sans-serif" font-size="14.5" font-weight="600" fill="#0F172A">桌面不暴露公网，只认网关放行</text>
+  <text x="630" y="378" font-family="'PingFang SC', sans-serif" font-size="12.5" fill="#475569">云端桌面完全藏在受控内网里，没有任何公网 IP。用户必须凭短时效加密通行证</text>
+  <text x="630" y="398" font-family="'PingFang SC', sans-serif" font-size="12.5" fill="#475569">经由统一接入网关进入，便于做统一限流、审计录屏与防攻击保护。</text>
+</svg>

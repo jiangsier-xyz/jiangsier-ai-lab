@@ -5,6 +5,7 @@ const SECTIONS = [
   'happy',
   'agents-knowledge',
   'voice-call',
+  'k8s-desktop',
 ];
 
 export default {

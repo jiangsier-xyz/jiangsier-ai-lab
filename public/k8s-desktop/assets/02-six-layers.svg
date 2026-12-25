@@ -1,0 +1,140 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 640" width="1200" height="640">
+  <defs>
+    <marker id="arr-b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#007AFF"/>
+    </marker>
+    <marker id="arr-t" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#0D9488"/>
+    </marker>
+    <marker id="arr-s" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#64748B"/>
+    </marker>
+    <filter id="shadow" x="-4%" y="-4%" width="108%" height="112%">
+      <feDropShadow dx="0" dy="2" stdDeviation="4" flood-color="#0F172A" flood-opacity="0.06"/>
+    </filter>
+  </defs>
+
+  <rect width="1200" height="640" rx="16" fill="#F8FAFC"/>
+
+  <!-- Header -->
+  <text x="48" y="50" font-family="'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="22" font-weight="600" fill="#0F172A">一个云桌面产品的六层全景结构</text>
+  <text x="48" y="76" font-family="'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="14" fill="#64748B">以无影这类成熟云桌面为例，从用户眼前的浏览器到机房里的服务器，由六层能力协同运转</text>
+
+  <!-- Legend -->
+  <line x1="860" y1="68" x2="896" y2="68" stroke="#007AFF" stroke-width="2" marker-end="url(#arr-b)"/>
+  <text x="904" y="72" font-family="'PingFang SC', sans-serif" font-size="12" fill="#475569">控制与调度链路</text>
+  <line x1="1014" y1="68" x2="1050" y2="68" stroke="#0D9488" stroke-width="2" marker-end="url(#arr-t)"/>
+  <text x="1058" y="72" font-family="'PingFang SC', sans-serif" font-size="12" fill="#475569">实时画面与输入流</text>
+
+  <!-- Layer 1: User Side -->
+  <rect x="48" y="102" width="760" height="86" rx="12" fill="#FFFFFF" stroke="#BFDBFE" stroke-width="1.5" filter="url(#shadow)"/>
+  <rect x="66" y="118" width="66" height="24" rx="6" fill="#007AFF"/>
+  <text x="99" y="134" text-anchor="middle" font-family="'PingFang SC', sans-serif" font-size="12" font-weight="600" fill="#FFFFFF">L1 用户侧</text>
+  <text x="146" y="135" font-family="'PingFang SC', sans-serif" font-size="15" font-weight="600" fill="#0F172A">打开即用的多端入口</text>
+  <rect x="146" y="148" width="186" height="28" rx="6" fill="#EFF6FF"/>
+  <text x="239" y="166" text-anchor="middle" font-family="'PingFang SC', sans-serif" font-size="12.5" fill="#1E40AF">浏览器（免安装、跨平台）</text>
+  <rect x="344" y="148" width="224" height="28" rx="6" fill="#EFF6FF"/>
+  <text x="456" y="166" text-anchor="middle" font-family="'PingFang SC', sans-serif" font-size="12.5" fill="#1E40AF">专用客户端（硬解 / 多屏 / 外设）</text>
+  <rect x="580" y="148" width="210" height="28" rx="6" fill="#EFF6FF"/>
+  <text x="685" y="166" text-anchor="middle" font-family="'PingFang SC', sans-serif" font-size="12.5" fill="#1E40AF">工位瘦终端（只连屏的小盒子）</text>
+
+  <!-- Arrows L1 <-> L2 -->
+  <line x1="250" y1="188" x2="250" y2="218" stroke="#007AFF" stroke-width="2" marker-end="url(#arr-b)"/>
+  <line x1="600" y1="220" x2="600" y2="192" stroke="#0D9488" stroke-width="2" marker-end="url(#arr-t)"/>
+  <line x1="616" y1="188" x2="616" y2="218" stroke="#0D9488" stroke-width="2" marker-end="url(#arr-t)"/>
+  <text x="630" y="208" font-family="'PingFang SC', sans-serif" font-size="11.5" fill="#0F766E">视频流 / 键鼠回传</text>
+
+  <!-- Layer 2: Access Layer -->
+  <rect x="48" y="222" width="760" height="104" rx="12" fill="#FFFFFF" stroke="#99F6E4" stroke-width="1.5" filter="url(#shadow)"/>
+  <rect x="66" y="238" width="66" height="24" rx="6" fill="#0D9488"/>
+  <text x="99" y="254" text-anchor="middle" font-family="'PingFang SC', sans-serif" font-size="12" font-weight="600" fill="#FFFFFF">L2 接入层</text>
+  <text x="146" y="255" font-family="'PingFang SC', sans-serif" font-size="15" font-weight="600" fill="#0F172A">大门守卫与派单中枢</text>
+
+  <rect x="146" y="268" width="310" height="44" rx="8" fill="#F0FDFA" stroke="#CCFBF1"/>
+  <text x="160" y="287" font-family="'PingFang SC', sans-serif" font-size="13" font-weight="600" fill="#0F766E">接入网关（Gateway）</text>
+  <text x="160" y="304" font-family="'PingFang SC', sans-serif" font-size="11.5" fill="#334155">校验身份令牌、链路加密、转发流量到目标桌面</text>
+
+  <rect x="472" y="268" width="318" height="44" rx="8" fill="#F0FDFA" stroke="#CCFBF1"/>
+  <text x="486" y="287" font-family="'PingFang SC', sans-serif" font-size="13" font-weight="600" fill="#0F766E">会话调度中枢（Broker）</text>
+  <text x="486" y="304" font-family="'PingFang SC', sans-serif" font-size="11.5" fill="#334155">决定用户用哪台机、维护预热池、断线找回与回收</text>
+
+  <!-- Arrows L2 -> L3 -->
+  <line x1="250" y1="326" x2="250" y2="356" stroke="#007AFF" stroke-width="2" marker-end="url(#arr-b)"/>
+  <line x1="608" y1="326" x2="608" y2="492" stroke="#0D9488" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#arr-t)"/>
+  <line x1="592" y1="494" x2="592" y2="330" stroke="#0D9488" stroke-width="2" marker-end="url(#arr-t)"/>
+
+  <!-- Layer 3: Orchestration Layer -->
+  <rect x="48" y="360" width="510" height="104" rx="12" fill="#FFFFFF" stroke="#C7D2FE" stroke-width="1.5" filter="url(#shadow)"/>
+  <rect x="66" y="376" width="66" height="24" rx="6" fill="#4F46E5"/>
+  <text x="99" y="392" text-anchor="middle" font-family="'PingFang SC', sans-serif" font-size="12" font-weight="600" fill="#FFFFFF">L3 编排层</text>
+  <text x="146" y="393" font-family="'PingFang SC', sans-serif" font-size="15" font-weight="600" fill="#0F172A">Kubernetes 统一调度底座</text>
+
+  <rect x="66" y="410" width="150" height="40" rx="7" fill="#EEF2FF" stroke="#C7D2FE"/>
+  <text x="141" y="427" text-anchor="middle" font-family="'PingFang SC', sans-serif" font-size="12.5" font-weight="600" fill="#3730A3">Kubernetes</text>
+  <text x="141" y="443" text-anchor="middle" font-family="'PingFang SC', sans-serif" font-size="11" fill="#4338CA">调度 · 弹性 · 自愈</text>
+
+  <rect x="228" y="410" width="150" height="40" rx="7" fill="#EEF2FF" stroke="#C7D2FE"/>
+  <text x="303" y="427" text-anchor="middle" font-family="'PingFang SC', sans-serif" font-size="12.5" font-weight="600" fill="#3730A3">KubeVirt</text>
+  <text x="303" y="443" text-anchor="middle" font-family="'PingFang SC', sans-serif" font-size="11" fill="#4338CA">托管 Windows 虚拟机</text>
+
+  <rect x="390" y="410" width="152" height="40" rx="7" fill="#EEF2FF" stroke="#C7D2FE"/>
+  <text x="466" y="427" text-anchor="middle" font-family="'PingFang SC', sans-serif" font-size="12.5" font-weight="600" fill="#3730A3">GPU 驱动与切分</text>
+  <text x="466" y="443" text-anchor="middle" font-family="'PingFang SC', sans-serif" font-size="11" fill="#4338CA">GPU Operator + HAMi</text>
+
+  <!-- Arrow L3 -> L4 -->
+  <line x1="250" y1="464" x2="250" y2="494" stroke="#007AFF" stroke-width="2" marker-end="url(#arr-b)"/>
+
+  <!-- Layer 4: Desktop Instance -->
+  <rect x="48" y="498" width="760" height="108" rx="12" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5" filter="url(#shadow)"/>
+  <rect x="66" y="514" width="66" height="24" rx="6" fill="#334155"/>
+  <text x="99" y="530" text-anchor="middle" font-family="'PingFang SC', sans-serif" font-size="12" font-weight="600" fill="#FFFFFF">L4 实例层</text>
+  <text x="146" y="531" font-family="'PingFang SC', sans-serif" font-size="15" font-weight="600" fill="#0F172A">真正跑在云端的“虚拟电脑”</text>
+
+  <rect x="146" y="546" width="308" height="46" rx="8" fill="#F8FAFC" stroke="#E2E8F0"/>
+  <text x="160" y="566" font-family="'PingFang SC', sans-serif" font-size="13" font-weight="600" fill="#0F172A">桌面系统与办公软件</text>
+  <text x="160" y="583" font-family="'PingFang SC', sans-serif" font-size="11.5" fill="#475569">虚拟屏幕 + XFCE/KDE 或 Windows + 音频服务</text>
+
+  <rect x="472" y="546" width="318" height="46" rx="8" fill="#F0FDFA" stroke="#99F6E4"/>
+  <text x="486" y="566" font-family="'PingFang SC', sans-serif" font-size="13" font-weight="600" fill="#0F766E">流化服务（体验核心）</text>
+  <text x="486" y="583" font-family="'PingFang SC', sans-serif" font-size="11.5" fill="#334155">实时采集屏幕并编码成视频流，接收键鼠与外设事件</text>
+
+  <!-- Right Column: L5 Storage + L6 Governance -->
+  <!-- L5 Data & Storage -->
+  <rect x="852" y="360" width="300" height="246" rx="12" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5" filter="url(#shadow)"/>
+  <rect x="870" y="376" width="76" height="24" rx="6" fill="#0284C7"/>
+  <text x="908" y="392" text-anchor="middle" font-family="'PingFang SC', sans-serif" font-size="12" font-weight="600" fill="#FFFFFF">L5 数据层</text>
+  <text x="958" y="393" font-family="'PingFang SC', sans-serif" font-size="15" font-weight="600" fill="#0F172A">独立持久化存储</text>
+
+  <rect x="870" y="416" width="264" height="54" rx="8" fill="#F8FAFC" stroke="#E2E8F0"/>
+  <text x="886" y="438" font-family="'PingFang SC', sans-serif" font-size="13" font-weight="600" fill="#0F172A">个人文件与桌面配置</text>
+  <text x="886" y="457" font-family="'PingFang SC', sans-serif" font-size="11.5" fill="#475569">挂载云盘存储卷，桌面重建数据不丢</text>
+
+  <rect x="870" y="480" width="264" height="54" rx="8" fill="#F8FAFC" stroke="#E2E8F0"/>
+  <text x="886" y="502" font-family="'PingFang SC', sans-serif" font-size="13" font-weight="600" fill="#0F172A">系统盘快照与镜像模板</text>
+  <text x="886" y="521" font-family="'PingFang SC', sans-serif" font-size="11.5" fill="#475569">批量下发统一软件环境，支持秒级回滚</text>
+
+  <rect x="870" y="544" width="264" height="46" rx="8" fill="#F0F9FF" stroke="#BAE6FD"/>
+  <text x="1002" y="571" text-anchor="middle" font-family="'PingFang SC', sans-serif" font-size="12" font-weight="600" fill="#0369A1">计算与数据分离，桌面随时可换新</text>
+
+  <!-- L6 Governance & Operations -->
+  <rect x="852" y="102" width="300" height="224" rx="12" fill="#FFFFFF" stroke="#FDE68A" stroke-width="1.5" filter="url(#shadow)"/>
+  <rect x="870" y="118" width="76" height="24" rx="6" fill="#D97706"/>
+  <text x="908" y="134" text-anchor="middle" font-family="'PingFang SC', sans-serif" font-size="12" font-weight="600" fill="#FFFFFF">L6 管控层</text>
+  <text x="958" y="135" font-family="'PingFang SC', sans-serif" font-size="15" font-weight="600" fill="#0F172A">企业运营与合规</text>
+
+  <rect x="870" y="156" width="264" height="44" rx="8" fill="#FFFBEB" stroke="#FDE68A"/>
+  <text x="886" y="176" font-family="'PingFang SC', sans-serif" font-size="13" font-weight="600" fill="#92400E">权限与账号体系</text>
+  <text x="886" y="192" font-family="'PingFang SC', sans-serif" font-size="11.5" fill="#78350F">对接企业单点登录、角色权限与配额</text>
+
+  <rect x="870" y="210" width="264" height="44" rx="8" fill="#FFFBEB" stroke="#FDE68A"/>
+  <text x="886" y="230" font-family="'PingFang SC', sans-serif" font-size="13" font-weight="600" fill="#92400E">安全审计与防泄密</text>
+  <text x="886" y="246" font-family="'PingFang SC', sans-serif" font-size="11.5" fill="#78350F">操作日志、会话录屏、屏幕盲水印</text>
+
+  <rect x="870" y="264" width="264" height="44" rx="8" fill="#FFFBEB" stroke="#FDE68A"/>
+  <text x="886" y="284" font-family="'PingFang SC', sans-serif" font-size="13" font-weight="600" fill="#92400E">计量计费与资源回收</text>
+  <text x="886" y="300" font-family="'PingFang SC', sans-serif" font-size="11.5" fill="#78350F">按时长/规格计费，长时间无人自动关机</text>
+
+  <!-- Horizontal connectors to L5 and L6 -->
+  <line x1="808" y1="274" x2="848" y2="274" stroke="#64748B" stroke-width="1.8" stroke-dasharray="4 3" marker-end="url(#arr-s)"/>
+  <line x1="808" y1="552" x2="848" y2="552" stroke="#64748B" stroke-width="1.8" stroke-dasharray="4 3" marker-end="url(#arr-s)"/>
+</svg>

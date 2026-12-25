@@ -1,0 +1,1197 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>在 Kubernetes 上做云桌面：技术原理与选型指南 | 姜丝儿 AI 研究所</title>
+  <meta name="description" content="以通俗视角拆解在 Kubernetes 上构建云桌面的六层产品架构、容器与 KubeVirt 虚拟机两条实现路线、混合架构、WebRTC/RDP 流化协议、开源生态组合以及商业化落地的六道核心门槛。" />
+  <meta name="keywords" content="Kubernetes 云桌面,K8s 云桌面,KubeVirt,云桌面架构,流化协议,WebRTC,RDP,Selkies,Kasm,VDI" />
+  <meta name="robots" content="index, follow, max-image-preview:large" />
+  <meta name="baidu-site-verification" content="codeva-xFy5NlmYBj" />
+  <meta name="google-site-verification" content="ZTf83Sb9V5Uo7dT-XDJd_47Jrrla3ZjVLM3wVMmggm4" />
+  <link rel="canonical" href="https://lab.langauto.tech/k8s-desktop/" />
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="姜丝儿 AI 研究所" />
+  <meta property="og:title" content="在 Kubernetes 上做云桌面：技术原理与选型指南 | 姜丝儿 AI 研究所" />
+  <meta property="og:description" content="以通俗视角拆解在 Kubernetes 上构建云桌面的六层产品架构、容器与 KubeVirt 虚拟机两条实现路线、混合架构、WebRTC/RDP 流化协议、开源生态组合以及商业化落地的六道核心门槛。" />
+  <meta property="og:url" content="https://lab.langauto.tech/k8s-desktop/" />
+  <meta property="og:locale" content="zh_CN" />
+  <meta property="og:image" content="https://lab.langauto.tech/portal/assets/k8s-desktop.webp" />
+  <meta property="og:image:type" content="image/webp" />
+  <meta property="og:image:width" content="1024" />
+  <meta property="og:image:height" content="1024" />
+  <meta property="og:image:alt" content="在 Kubernetes 上做云桌面专题海报" />
+  <meta property="article:section" content="云端架构" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="在 Kubernetes 上做云桌面：技术原理与选型指南 | 姜丝儿 AI 研究所" />
+  <meta name="twitter:description" content="以通俗视角拆解在 Kubernetes 上构建云桌面的六层产品架构、容器与 KubeVirt 虚拟机两条实现路线、混合架构、WebRTC/RDP 流化协议、开源生态组合以及商业化落地的六道核心门槛。" />
+  <meta name="twitter:image" content="https://lab.langauto.tech/portal/assets/k8s-desktop.webp" />
+  <meta name="twitter:image:alt" content="在 Kubernetes 上做云桌面专题海报" />
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "TechArticle",
+      "headline": "在 Kubernetes 上做云桌面：技术原理与选型指南",
+      "description": "以通俗视角拆解在 Kubernetes 上构建云桌面的六层产品架构、容器与 KubeVirt 虚拟机两条实现路线、混合架构、WebRTC/RDP 流化协议、开源生态组合以及商业化落地的六道核心门槛。",
+      "url": "https://lab.langauto.tech/k8s-desktop/",
+      "mainEntityOfPage": "https://lab.langauto.tech/k8s-desktop/",
+      "image": "https://lab.langauto.tech/portal/assets/k8s-desktop.webp",
+      "inLanguage": "zh-CN",
+      "articleSection": "云端架构",
+      "publisher": {
+        "@type": "Organization",
+        "name": "姜丝儿 AI 研究所",
+        "url": "https://lab.langauto.tech/"
+      }
+    }
+  </script>
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('happy-guide-theme');
+        if (saved === 'light' || saved === 'dark') {
+          document.documentElement.dataset.theme = saved;
+        }
+      } catch (e) {}
+    })();
+  </script>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --app-surface: var(--color-background-primary, light-dark(#ffffff, #1c1c1e));
+      --app-raised: var(--color-background-secondary, light-dark(#f7f8fa, #252528));
+      --app-text: var(--color-text-primary, light-dark(#111827, #f3f4f6));
+      --app-muted: var(--color-text-secondary, light-dark(#4b5563, #a1a1aa));
+      --app-faint: var(--color-text-tertiary, light-dark(#6b7280, #71717a));
+      --app-border: var(--color-border-primary, light-dark(#e5e7eb, #303036));
+      --app-accent: var(--color-ring-primary, light-dark(#007aff, #0a84ff));
+      --app-accent-soft: color-mix(in srgb, var(--app-accent) 11%, var(--app-surface));
+      --app-code-bg: var(--happy-code-background, light-dark(#f6f8fa, #14171c));
+      --app-font: var(--font-sans, 'PingFang SC', 'Hiragino Sans GB', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif);
+      --app-mono: var(--font-mono, 'SF Mono', ui-monospace, Menlo, Monaco, monospace);
+    }
+
+    :root[data-theme="light"] {
+      color-scheme: light;
+      --app-surface: #ffffff;
+      --app-raised: #f7f8fa;
+      --app-text: #111827;
+      --app-muted: #4b5563;
+      --app-faint: #6b7280;
+      --app-border: #e5e7eb;
+      --app-accent: #007aff;
+      --app-code-bg: #f6f8fa;
+    }
+
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+      --app-surface: #1c1c1e;
+      --app-raised: #252528;
+      --app-text: #f3f4f6;
+      --app-muted: #a1a1aa;
+      --app-faint: #71717a;
+      --app-border: #303036;
+      --app-accent: #0a84ff;
+      --app-code-bg: #14171c;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--app-surface);
+      color: var(--app-text);
+      font-family: var(--app-font);
+      font-size: 15px;
+      line-height: 1.65;
+      font-synthesis: none;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .layout {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 40px 24px 80px;
+    }
+
+    header.doc-header {
+      padding-bottom: 24px;
+      border-bottom: 1px solid var(--app-border);
+      margin-bottom: 32px;
+    }
+
+    .header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+
+    .eyebrow {
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      color: var(--app-accent);
+    }
+
+    .theme-toggle {
+      appearance: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--app-border);
+      background: var(--app-raised);
+      color: var(--app-muted);
+      font-family: var(--app-font);
+      font-size: 12px;
+      font-weight: 500;
+      line-height: 1.2;
+      cursor: pointer;
+      transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
+    }
+
+    .theme-toggle:hover {
+      color: var(--app-accent);
+      border-color: var(--app-accent);
+      background: var(--app-accent-soft);
+    }
+
+    .theme-toggle:focus-visible {
+      outline: 2px solid var(--app-accent);
+      outline-offset: 2px;
+    }
+
+    .theme-toggle svg {
+      width: 14px;
+      height: 14px;
+      flex-shrink: 0;
+    }
+
+    h1 {
+      font-size: 28px;
+      line-height: 1.3;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      margin: 0 0 12px;
+    }
+
+    .lead {
+      font-size: 15px;
+      color: var(--app-muted);
+      margin: 0 0 18px;
+      max-width: 780px;
+    }
+
+    section a, footer a {
+      color: var(--app-accent);
+      text-decoration: none;
+    }
+
+    section a:hover, footer a:hover {
+      text-decoration: underline;
+    }
+
+    nav.toc {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    nav.toc a {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--app-muted);
+      text-decoration: none;
+      padding: 4px 10px;
+      border: 1px solid var(--app-border);
+      border-radius: 6px;
+      transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
+    }
+
+    nav.toc a:hover {
+      color: var(--app-accent);
+      border-color: var(--app-accent);
+      background: var(--app-accent-soft);
+    }
+
+    section {
+      margin-top: 38px;
+      padding-top: 26px;
+      border-top: 1px solid var(--app-border);
+    }
+
+    section:first-of-type {
+      margin-top: 0;
+      padding-top: 0;
+      border-top: none;
+    }
+
+    h2 {
+      font-size: 20px;
+      line-height: 1.35;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      margin: 0 0 10px;
+    }
+
+    h3 {
+      font-size: 15px;
+      line-height: 1.4;
+      font-weight: 600;
+      margin: 0 0 6px;
+    }
+
+    p {
+      margin: 0 0 12px;
+    }
+
+    .section-sub {
+      color: var(--app-muted);
+      margin: 0 0 18px;
+    }
+
+    figure {
+      margin: 18px 0 20px;
+      padding: 0;
+    }
+
+    figure img {
+      display: block;
+      width: 100%;
+      height: auto;
+      border-radius: 10px;
+      border: 1px solid var(--app-border);
+      background: #f8fafc;
+      cursor: zoom-in;
+      transition: border-color 0.15s ease;
+    }
+
+    figure img:hover {
+      border-color: var(--app-accent);
+    }
+
+    figcaption {
+      margin-top: 8px;
+      font-size: 12px;
+      color: var(--app-faint);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .three-col {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px;
+      margin: 14px 0 6px;
+    }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+      margin: 14px 0 16px;
+    }
+
+    @media (max-width: 780px) {
+      .three-col { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 720px) {
+      .two-col { grid-template-columns: 1fr; }
+    }
+
+    .col-block {
+      border-top: 2px solid var(--app-border);
+      padding-top: 12px;
+    }
+
+    .col-block.primary {
+      border-top-color: var(--app-accent);
+    }
+
+    .col-block.warn {
+      border-top-color: #d97706;
+    }
+
+    .col-block p {
+      font-size: 14px;
+      color: var(--app-muted);
+    }
+
+    .col-block p:last-child {
+      margin-bottom: 0;
+    }
+
+    .pillar-stack {
+      border: 1px solid var(--app-border);
+      border-radius: 10px;
+      background: var(--app-raised);
+      overflow: hidden;
+      margin: 14px 0 20px;
+    }
+
+    .pillar-row {
+      display: grid;
+      grid-template-columns: 220px minmax(0, 1fr);
+      gap: 16px;
+      align-items: baseline;
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--app-border);
+    }
+
+    .pillar-row:last-child {
+      border-bottom: none;
+    }
+
+    .pillar-head {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .pillar-layer {
+      font-family: var(--app-mono);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 5px;
+      background: var(--app-accent-soft);
+      color: var(--app-accent);
+      flex-shrink: 0;
+    }
+
+    .pillar-title {
+      font-size: 14.5px;
+      font-weight: 600;
+      color: var(--app-text);
+    }
+
+    .pillar-desc {
+      margin: 0;
+      font-size: 14px;
+      color: var(--app-muted);
+    }
+
+    @media (max-width: 720px) {
+      .pillar-row {
+        grid-template-columns: 1fr;
+        gap: 6px;
+      }
+    }
+
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin: 16px 0;
+    }
+
+    @media (max-width: 720px) {
+      .card-grid { grid-template-columns: 1fr; }
+    }
+
+    .mini-card {
+      padding: 14px 16px;
+      border: 1px solid var(--app-border);
+      border-radius: 8px;
+      background: var(--app-raised);
+    }
+
+    .mini-card p {
+      margin: 0;
+      font-size: 14px;
+      color: var(--app-muted);
+    }
+
+    .step-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 20px;
+      height: 20px;
+      border-radius: 999px;
+      background: var(--app-accent-soft);
+      color: var(--app-accent);
+      font-size: 11px;
+      font-weight: 600;
+      margin-right: 6px;
+      vertical-align: 1px;
+    }
+
+    .tag {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--app-raised);
+      color: var(--app-muted);
+      border: 1px solid var(--app-border);
+      margin-left: 6px;
+      vertical-align: middle;
+    }
+
+    .tag.accent {
+      background: var(--app-accent-soft);
+      color: var(--app-accent);
+      border-color: color-mix(in srgb, var(--app-accent) 30%, transparent);
+    }
+
+    .tag.warn {
+      background: color-mix(in srgb, #f59e0b 14%, var(--app-surface));
+      color: #b45309;
+      border-color: color-mix(in srgb, #f59e0b 32%, transparent);
+    }
+
+    :root[data-theme="dark"] .tag.warn {
+      color: #fbbf24;
+    }
+
+    pre {
+      margin: 10px 0 0;
+      padding: 12px 14px;
+      background: var(--app-code-bg);
+      border: 1px solid var(--app-border);
+      border-radius: 8px;
+      overflow-x: auto;
+      font-family: var(--app-mono);
+      font-size: 12.5px;
+      line-height: 1.55;
+    }
+
+    code {
+      font-family: var(--app-mono);
+      font-size: 0.88em;
+      background: var(--app-code-bg);
+      padding: 1px 5px;
+      border-radius: 4px;
+    }
+
+    pre code {
+      background: none;
+      padding: 0;
+      font-size: inherit;
+    }
+
+    details.fold {
+      margin: 14px 0 4px;
+      border: 1px solid var(--app-border);
+      border-radius: 8px;
+      background: var(--app-raised);
+      padding: 10px 14px;
+    }
+
+    details.fold summary {
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--app-muted);
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    details.fold summary::-webkit-details-marker { display: none; }
+
+    details.fold summary::after {
+      content: '展开';
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--app-accent);
+    }
+
+    details.fold[open] summary::after {
+      content: '收起';
+    }
+
+    .fold-body {
+      margin-top: 10px;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      margin: 14px 0 4px;
+      border: 1px solid var(--app-border);
+      border-radius: 8px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      line-height: 1.55;
+      min-width: 600px;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--app-border);
+      vertical-align: top;
+    }
+
+    th {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--app-muted);
+      background: var(--app-raised);
+    }
+
+    tr:last-child td { border-bottom: none; }
+
+    .advisor {
+      border: 1px solid var(--app-border);
+      border-radius: 10px;
+      padding: 18px;
+      background: var(--app-raised);
+      margin-top: 14px;
+    }
+
+    .advisor-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .advisor-btn {
+      appearance: none;
+      font-family: var(--app-font);
+      font-size: 13px;
+      font-weight: 500;
+      padding: 6px 12px;
+      border-radius: 6px;
+      border: 1px solid var(--app-border);
+      background: var(--app-surface);
+      color: var(--app-text);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .advisor-btn:hover {
+      border-color: var(--app-accent);
+    }
+
+    .advisor-btn[aria-selected="true"] {
+      background: var(--app-accent);
+      color: #ffffff;
+      border-color: var(--app-accent);
+    }
+
+    .advisor-panel {
+      background: var(--app-surface);
+      border: 1px solid var(--app-border);
+      border-radius: 8px;
+      padding: 14px 16px;
+      min-height: 132px;
+    }
+
+    .advisor-panel h4 {
+      margin: 0 0 6px;
+      font-size: 15px;
+      font-weight: 600;
+    }
+
+    .advisor-panel p {
+      margin: 0;
+      font-size: 14px;
+      color: var(--app-muted);
+    }
+
+    .advisor-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--app-faint);
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid var(--app-border);
+    }
+
+    .advisor-meta span {
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--app-raised);
+      border: 1px solid var(--app-border);
+      color: var(--app-muted);
+    }
+
+    .rollout-tips {
+      margin-top: 18px;
+      padding: 13px 16px;
+      border-left: 3px solid var(--app-accent);
+      background: var(--app-raised);
+      border-radius: 0 8px 8px 0;
+      font-size: 14px;
+      color: var(--app-muted);
+    }
+
+    .rollout-tips p {
+      margin: 0;
+    }
+
+    .rollout-tips p + p {
+      margin-top: 6px;
+    }
+
+    footer {
+      margin-top: 44px;
+      padding-top: 16px;
+      border-top: 1px solid var(--app-border);
+      font-size: 12px;
+      color: var(--app-faint);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      z-index: 1000;
+      background: rgba(0, 0, 0, 0.78);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      cursor: zoom-out;
+    }
+
+    .lightbox.open {
+      display: flex;
+    }
+
+    .lightbox img {
+      max-width: min(1400px, 96vw);
+      max-height: 92vh;
+      width: auto;
+      height: auto;
+      border-radius: 10px;
+      background: #f8fafc;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.45);
+    }
+  </style>
+</head>
+<body>
+  <div class="layout">
+    <header class="doc-header">
+      <div class="header-top">
+        <div class="eyebrow">CLOUD DESKTOP ON KUBERNETES · 技术科普与选型</div>
+        <button type="button" class="theme-toggle" id="theme-toggle" aria-label="切换浅色或深色主题">
+          <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+          </svg>
+          <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+          <span class="theme-toggle-label">切换深色</span>
+        </button>
+      </div>
+      <h1>在 Kubernetes 上做云桌面</h1>
+      <p class="lead">
+        把一整台带图形界面的电脑放进云端集群，让用户打开浏览器就能随时办公、写代码或运行设计软件。本文用非开发视角讲清云桌面的底层构成、容器与虚拟机两条路线的取舍、主流开源拼图，以及从“能跑起来”走向“可商用产品”必须跨过的六道门槛。
+      </p>
+      <nav class="toc" aria-label="章节导航">
+        <a href="#overview">一、K8s 与云桌面</a>
+        <a href="#architecture">二、产品六层架构</a>
+        <a href="#routes">三、两条路线与混合架构</a>
+        <a href="#stack">四、核心技术拼图</a>
+        <a href="#opensource">五、开源生态与选型</a>
+        <a href="#challenges">六、商业化六道门槛</a>
+      </nav>
+    </header>
+
+    <!-- Section 1 -->
+    <section id="overview">
+      <h2>一、Kubernetes 与云桌面的关系</h2>
+      <p class="section-sub">
+        很多人印象里，Kubernetes（简称 K8s）只用来托管网站后台、数据库这类“看不到界面”的服务程序。实际上，它就像一位专注算力调度的机房大管家——只负责把打包好的程序放到合适的服务器上跑起来，并在机器故障或高峰期自动补位与扩容，程序里面有没有图形界面，完全取决于怎么打包。
+      </p>
+      <p>
+        容器可以理解成一个轻量级的独立运行环境。常规业务镜像里只装后台代码，所以看不到界面；如果我们在容器里装上一块虚拟屏幕、一套完整的桌面界面（如轻量的 XFCE 或现代感更强的 KDE）、音频服务和浏览器，再接上服务器显卡，它启动后就是一台完整的 Linux 电脑。接着把屏幕画面通过网络实时推送到用户的浏览器里，云桌面就诞生了。
+      </p>
+
+      <div class="three-col">
+        <div class="col-block primary">
+          <h3>Linux 容器桌面 <span class="tag accent">高性价比主力</span></h3>
+          <p>每个云桌面对应一个独立的容器运行单元，共享服务器的底层操作系统，因此启动快、单机可容纳更多桌面、算力成本最低，还能直接调用服务器显卡，是 Linux 办公与研发桌面的首选。</p>
+        </div>
+        <div class="col-block warn">
+          <h3>Windows 容器 <span class="tag warn">无法做桌面</span></h3>
+          <p>虽然 K8s 也能管理 Windows 服务器节点，但 Windows 容器本身只为后台程序而设计，不支持交互式图形界面会话，因此这条路无法用来提供 Windows 云桌面。</p>
+        </div>
+        <div class="col-block primary">
+          <h3>KubeVirt 虚拟机 <span class="tag">全系统兼容</span></h3>
+          <p>借助开源组件 KubeVirt，K8s 可以像管理容器一样统一管理传统虚拟机。每台桌面拥有独立完整的操作系统，能够安装 Windows 10/11 或任意 Linux，适合 Windows 办公与强隔离需求。</p>
+        </div>
+      </div>
+
+      <figure>
+        <img src="./assets/01-k8s-boundary.svg" alt="K8s 与云桌面产品层的分工边界示意图" />
+        <figcaption>
+          <span>K8s 负责算力底座与弹性自愈，真正决定产品体验的流化、会话与管控需要额外建设</span>
+          <span>点击图片可放大查看</span>
+        </figcaption>
+      </figure>
+    </section>
+
+    <!-- Section 2 -->
+    <section id="architecture">
+      <h2>二、一个云桌面产品的完整构成</h2>
+      <p class="section-sub">
+        拆开阿里云无影这类成熟云桌面产品，背后其实由六层能力紧密配合：用户侧入口、接入与会话调度、K8s 编排底座、云端桌面实例，以及独立的数据存储和企业管控体系。
+      </p>
+
+      <figure>
+        <img src="./assets/02-six-layers.svg" alt="云桌面产品六层全景架构图" />
+        <figcaption>
+          <span>六层协同：控制指令向下调度算力，实时音视频画面流与键鼠操作在用户与桌面之间高速双向往返</span>
+          <span>点击图片可放大查看</span>
+        </figcaption>
+      </figure>
+
+      <div class="rollout-tips">
+        <p><strong>流化协议是体验的胜负手：</strong>所谓“流化”，就是云端把屏幕画面实时压缩成视频流推送给浏览器，同时把用户的鼠标点击、键盘打字、语音麦克风实时传回机房——就像一场延迟只有几十毫秒的互动直播。日常办公追求画面文字锐利、不掉帧，弱网环境下要能自动降画质保流畅。阿里云无影自研的 ASP 协议能在高分辨率下兼顾低延迟与弱网抗抖动，这也是成熟商业产品和开源方案差距最明显的地方。</p>
+      </div>
+
+      <figure>
+        <img src="./assets/03-connection-flow.svg" alt="用户点击打开云桌面背后发生的 5 个连接步骤" />
+        <figcaption>
+          <span>预热池把等待时间压到 1–2 秒，一次性令牌让云端桌面隐身在内网中，兼顾速度与安全</span>
+          <span>点击图片可放大查看</span>
+        </figcaption>
+      </figure>
+    </section>
+
+    <!-- Section 3 -->
+    <section id="routes">
+      <h2>三、两条实现路线与混合架构</h2>
+      <p class="section-sub">
+        落地 K8s 云桌面主要有两条技术路线：追求极速启动与低成本的<strong>容器路线</strong>，以及追求全系统兼容与天然强隔离的<strong>虚拟机路线</strong>。
+      </p>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>对比维度</th>
+              <th>容器桌面路线</th>
+              <th>虚拟机桌面路线（KubeVirt）</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>支持的操作系统</strong></td>
+              <td>仅限 Linux 桌面</td>
+              <td>Windows 10/11、Linux 或任意定制系统</td>
+            </tr>
+            <tr>
+              <td><strong>开机进入速度</strong></td>
+              <td>秒级启动，配合预热池可做到 1–2 秒进入</td>
+              <td>通常为分钟级，配合系统快照与模板克隆可明显缩短</td>
+            </tr>
+            <tr>
+              <td><strong>单机成本与密度</strong></td>
+              <td>高密度、低成本；共享底层系统且镜像分层复用，省内存省硬盘</td>
+              <td>单机数量较少；每台桌面都需要独立系统内存与完整系统盘</td>
+            </tr>
+            <tr>
+              <td><strong>安全隔离强度</strong></td>
+              <td>默认共享服务器底层系统，对外售卖需叠加 Kata 轻量虚拟化加固</td>
+              <td>天然具备虚拟机级硬隔离，满足金融、政务等强合规要求</td>
+            </tr>
+            <tr>
+              <td><strong>显卡共享能力</strong></td>
+              <td>方式灵活：轮流时间切片、进程并发、硬件切分或软件配额切分</td>
+              <td>整卡独享直通，或通过 NVIDIA vGPU 软件授权切分给多台桌面</td>
+            </tr>
+            <tr>
+              <td><strong>常用画面协议</strong></td>
+              <td>WebRTC、KasmVNC、单应用窗口推送（xpra）</td>
+              <td>微软原生 RDP、SPICE 或商业自研流化协议</td>
+            </tr>
+            <tr>
+              <td><strong>典型适用场景</strong></td>
+              <td>Linux 研发办公、浏览器安全隔离、云端 GPU 设计工作站</td>
+              <td>企业常规 Windows 办公、强数据合规隔离场景</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p style="margin-top: 18px;">
+        <strong>实战中的主流做法是混合架构：</strong>用 K8s 作为统一的控制底座，Linux 桌面走容器路线压低成本、提升开机速度，Windows 桌面走 KubeVirt 虚拟机路线满足系统兼容性与强隔离要求。两条路线共用同一套登录门户、接入网关、个人云盘与审计计费系统。用户无感知，运维也只需维护一套平台；未来若要扩展“云手机”业务，只需在同一个底座下接入 ARM 服务器运行安卓容器即可。
+      </p>
+
+      <figure>
+        <img src="./assets/04-hybrid-arch.svg" alt="K8s 混合架构统一承载 Linux 容器桌面、Windows 虚拟机桌面与云手机" />
+        <figcaption>
+          <span>混合架构示意图：一套中台与调度底座，灵活适配不同操作系统和业务形态</span>
+          <span>点击图片可放大查看</span>
+        </figcaption>
+      </figure>
+    </section>
+
+    <!-- Section 4 -->
+    <section id="stack">
+      <h2>四、核心技术拼图（分层选型）</h2>
+      <p class="section-sub">
+        把云桌面系统拆成六块核心拼图，看清每一层要解决什么实际问题，以及行业里最常用的主流组件。
+      </p>
+
+      <div class="pillar-stack">
+        <div class="pillar-row">
+          <div class="pillar-head">
+            <span class="pillar-layer">01</span>
+            <span class="pillar-title">算力与显卡调度</span>
+          </div>
+          <p class="pillar-desc">以 <strong>Kubernetes 1.34+</strong> 为控制底座（原生支持按属性精细分配显卡设备），搭配 <strong>KubeVirt</strong> 跑虚拟机、<strong>GPU Operator</strong> 自动安装驱动、<strong>HAMi</strong> 把一张显卡切分给多位用户共享。同时引入<strong>镜像懒加载</strong>（如 Nydus），让几个 GB 的桌面系统按需读取、无需下完整个包就能开机。</p>
+        </div>
+        <div class="pillar-row">
+          <div class="pillar-head">
+            <span class="pillar-layer">02</span>
+            <span class="pillar-title">桌面运行环境</span>
+          </div>
+          <p class="pillar-desc">普通办公可用纯内存虚拟屏幕起步，涉及 3D 或视频处理时再调用显卡硬件加速。界面风格按需选择：<strong>XFCE</strong> 轻快省资源，适合高密度办公；<strong>KDE Plasma</strong> 观感现代、功能全，适合图形工作站。声音由 <strong>PipeWire</strong> 统一接管，负责双向采集桌面音频与用户麦克风。</p>
+        </div>
+        <div class="pillar-row">
+          <div class="pillar-head">
+            <span class="pillar-layer">03</span>
+            <span class="pillar-title">画面流化协议</span>
+          </div>
+          <p class="pillar-desc">这是各方案差异最大的一层，直接决定画面清晰度、带宽消耗和操作跟手程度。通用原则是：<strong>Linux 桌面优先选 WebRTC，Windows 桌面优先选 RDP</strong>，兼容公司旧机器则用无客户端网页网关。</p>
+        </div>
+        <div class="pillar-row">
+          <div class="pillar-head">
+            <span class="pillar-layer">04</span>
+            <span class="pillar-title">接入与会话中枢</span>
+          </div>
+          <p class="pillar-desc">会话调度中枢（Broker）往往需要自研，掌管用户与桌面的绑定关系、预热池补货、断线找回原桌面和闲置回收。认证层打通企业单点登录（SSO / LDAP / AD）。针对企业内网常封禁普通端口的情况，需额外配置走加密 443 端口的中继通道（TURN over TLS）兜底。</p>
+        </div>
+        <div class="pillar-row">
+          <div class="pillar-head">
+            <span class="pillar-layer">05</span>
+            <span class="pillar-title">个人数据存储</span>
+          </div>
+          <p class="pillar-desc">将用户的个人文档、浏览器书签和软件配置存放在独立的云端文件存储（如 CephFS、NFS 或公有云文件存储）里。计算与数据彻底解耦，哪怕云桌面突发故障被销毁重建，用户重新登录后所有资料依然原样挂回。</p>
+        </div>
+        <div class="pillar-row">
+          <div class="pillar-head">
+            <span class="pillar-layer">06</span>
+            <span class="pillar-title">安全管控与运营</span>
+          </div>
+          <p class="pillar-desc">涵盖多租户权限、操作日志审计、会话录屏、防截屏水印、显卡与时长计费以及无人值守自动关机。这一层几乎没有现成的全能开源件，是把技术原型做成商业产品的核心自研投入区。</p>
+        </div>
+      </div>
+
+      <h3>四种主流画面传输协议速览</h3>
+      <div class="card-grid">
+        <div class="mini-card">
+          <h3><span class="step-num">A</span>WebRTC 音视频流 <span class="tag accent">Linux 首选</span></h3>
+          <p>源自实时音视频通话技术，天生低延迟、抗丢包，能随网速自动调整清晰度。配合显卡硬件编码可轻松跑出 1080p 60 帧，流畅看视频与做 3D 交互。</p>
+        </div>
+        <div class="mini-card">
+          <h3><span class="step-num">B</span>微软 RDP 协议 <span class="tag accent">Windows 首选</span></h3>
+          <p>Windows 生态原生的远程桌面协议。它传输的是“绘图指令”而不是整屏图片，在写文档、看表格这类日常办公场景下字迹极清晰、非常省带宽。</p>
+        </div>
+        <div class="mini-card">
+          <h3><span class="step-num">C</span>改良 VNC（如 KasmVNC）</h3>
+          <p>原理是实时同步屏幕发生变化的像素区域。经过浏览器专项优化后打开即用，适合普通网页和办公场景，面对高清视频或 3D 动画时带宽压力较大。</p>
+        </div>
+        <div class="mini-card">
+          <h3><span class="step-num">D</span>单应用推送 &amp; 通用网页网关</h3>
+          <p><strong>xpra</strong> 只把单个软件窗口无缝投射到用户本地（即“云应用”形态）；<strong>Apache Guacamole</strong> 则是免安装网页网关，适合让员工用浏览器直连已有主机。</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 5 -->
+    <section id="opensource">
+      <h2>五、开源生态与按目标选组合</h2>
+      <p class="section-sub">
+        开源社区已经覆盖了从底层虚拟化、显卡切分到画面推流的大部分环节。无需从零造轮子，先明确自己的业务目标，再挑选对应组合。
+      </p>
+
+      <div class="advisor">
+        <div class="advisor-tabs" role="tablist" aria-label="按业务目标选择开源技术组合">
+          <button type="button" class="advisor-btn" role="tab" aria-selected="true" data-scene="demo">30 分钟快速出 Demo</button>
+          <button type="button" class="advisor-btn" role="tab" aria-selected="false" data-scene="gpu">Linux GPU 设计工作站</button>
+          <button type="button" class="advisor-btn" role="tab" aria-selected="false" data-scene="commercial">快速做成可售卖产品</button>
+          <button type="button" class="advisor-btn" role="tab" aria-selected="false" data-scene="windows">企业 Windows 办公桌面</button>
+          <button type="button" class="advisor-btn" role="tab" aria-selected="false" data-scene="existing">浏览器访问已有主机</button>
+        </div>
+        <div class="advisor-panel" id="advisor-output" role="tabpanel" aria-live="polite"></div>
+      </div>
+
+      <details class="fold">
+        <summary>查看完整开源生态清单（16 个主流代表项目与定位）</summary>
+        <div class="fold-body">
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>项目名称</th>
+                  <th>所属层级</th>
+                  <th>典型用途</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><a href="https://github.com/selkies-project/selkies" target="_blank" rel="noopener noreferrer">Selkies</a></td>
+                  <td>桌面流化层</td>
+                  <td>为容器与 K8s 设计的低延迟 HTML5 桌面流化方案，支持显卡硬编、剪贴板与音视频转发（选用需考虑长期社区维护投入）</td>
+                </tr>
+                <tr>
+                  <td><a href="https://kasm.com/vdi-kubernetes" target="_blank" rel="noopener noreferrer">Kasm Workspaces</a> / <a href="https://github.com/kasmtech/KasmVNC" target="_blank" rel="noopener noreferrer">KasmVNC</a></td>
+                  <td>完整产品外壳 + 流化</td>
+                  <td>提供用户、会话、权限与审计的完整桌面平台（商业产品含免费社区版），同时支持容器与 KubeVirt 虚拟机</td>
+                </tr>
+                <tr>
+                  <td><a href="https://www.isardvdi.com/en/" target="_blank" rel="noopener noreferrer">IsardVDI</a></td>
+                  <td>虚拟机桌面门户</td>
+                  <td>开源的完整虚拟机云桌面管理门户，支持显卡分配</td>
+                </tr>
+                <tr>
+                  <td><a href="https://kubevirt.io/" target="_blank" rel="noopener noreferrer">KubeVirt</a> / <a href="https://harvesterhci.io/" target="_blank" rel="noopener noreferrer">Harvester</a></td>
+                  <td>虚拟化底座</td>
+                  <td>KubeVirt 让 K8s 运行 Windows 等虚拟机；Harvester 将 K8s、虚拟机与存储打包成开箱即用底座</td>
+                </tr>
+                <tr>
+                  <td><a href="https://project-hami.io/" target="_blank" rel="noopener noreferrer">HAMi</a></td>
+                  <td>显卡切分调度</td>
+                  <td>CNCF 开源项目，在软件层对显卡显存与算力按配额切分，让一张卡服务多个桌面</td>
+                </tr>
+                <tr>
+                  <td><a href="https://katacontainers.io/" target="_blank" rel="noopener noreferrer">Kata Containers</a></td>
+                  <td>多租户安全隔离</td>
+                  <td>为每个容器桌面套上一层轻量虚拟机，兼顾容器敏捷度与虚拟机级安全边界</td>
+                </tr>
+                <tr>
+                  <td><a href="https://guacamole.apache.org/" target="_blank" rel="noopener noreferrer">Apache Guacamole</a></td>
+                  <td>网页接入网关</td>
+                  <td>免客户端 HTML5 网关，通过浏览器统一访问已有的 RDP / VNC / SSH 主机</td>
+                </tr>
+                <tr>
+                  <td><a href="https://github.com/Xpra-org/xpra" target="_blank" rel="noopener noreferrer">xpra</a></td>
+                  <td>单应用远程化</td>
+                  <td>只把单个软件窗口无缝投射到用户本地，适合“云应用”交付形态</td>
+                </tr>
+                <tr>
+                  <td><a href="https://docs.linuxserver.io/images/docker-webtop/" target="_blank" rel="noopener noreferrer">webtop</a> / <a href="https://github.com/m1k1o/neko" target="_blank" rel="noopener noreferrer">neko</a></td>
+                  <td>开箱即用与协作</td>
+                  <td>webtop 适合最快跑通 Linux 桌面体验；neko 支持多人实时共享操作同一个云端浏览器</td>
+                </tr>
+                <tr>
+                  <td><a href="https://github.com/rustdesk/rustdesk" target="_blank" rel="noopener noreferrer">RustDesk</a> / <a href="https://github.com/LizardByte/Sunshine" target="_blank" rel="noopener noreferrer">Sunshine</a></td>
+                  <td>远控与串流参考</td>
+                  <td>RustDesk 可自建中继用于远程控制；Sunshine + Moonlight 是游戏级低延迟硬件编码的优秀实现参考</td>
+                </tr>
+                <tr>
+                  <td><a href="https://github.com/remote-android/redroid-doc" target="_blank" rel="noopener noreferrer">redroid</a></td>
+                  <td>云手机扩展</td>
+                  <td>在容器中运行安卓系统，用于同一底座上的云手机形态扩展</td>
+                </tr>
+                <tr>
+                  <td><a href="https://www.proxmox.com/" target="_blank" rel="noopener noreferrer">Proxmox VE</a> / <a href="https://www.openstack.org/" target="_blank" rel="noopener noreferrer">OpenStack</a></td>
+                  <td>传统虚拟化底座</td>
+                  <td>如果团队不采用 K8s 体系，可直接基于这两类传统虚拟化平台构建桌面池</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="muted" style="font-size: 12.5px; margin-top: 10px; margin-bottom: 4px;">想在本地电脑最快看一眼浏览器里的云桌面，运行一条 Docker 命令后打开 <code>https://localhost:8080</code> 即可体验：</p>
+          <pre><code>docker run --name selkies -it -d --rm --shm-size=2g -p 8080:8080 \
+  ghcr.io/selkies-project/selkies/desktop:latest-ubuntu26.04</code></pre>
+        </div>
+      </details>
+    </section>
+
+    <!-- Section 6 -->
+    <section id="challenges">
+      <h2>六、从“能跑起来”到“能卖给客户”的六道门槛</h2>
+      <p class="section-sub">
+        用开源工具很快就能搭出一个演示版，但要做成企业愿意长期付费的产品，预算与研发精力主要花在下面六道关口上。
+      </p>
+
+      <figure>
+        <img src="./assets/05-latency-budget.svg" alt="一次按键到屏幕响应的 40 到 90 毫秒延迟拆解与弱网挑战" />
+        <figcaption>
+          <span>端到端延迟由 5 个环节叠加而成；同城专线体验接近本地，真正拉开产品档次的是弱网调优</span>
+          <span>点击图片可放大查看</span>
+        </figcaption>
+      </figure>
+
+      <div class="card-grid">
+        <div class="mini-card">
+          <h3><span class="step-num">1</span>延迟控制与弱网抗抖动</h3>
+          <p>日常办公需把端到端延迟压在 80 毫秒以内，专业设计与渲染需压在 50 毫秒以内。开源方案在好网络下够用，但遇到 5% 丢包、带宽骤降至 2 Mbps 或切换 Wi-Fi 时，如何做到自动降清不卡死、音画不漂移，需要长期调优。</p>
+        </div>
+        <div class="mini-card">
+          <h3><span class="step-num">2</span>外设兼容与中文办公细节</h3>
+          <p>企业验收清单往往非常具体：中文输入法候选框位置精准、图文剪贴板双向互通、拖拽传文件、U 盘与打印机映射、摄像头麦克风、多屏显示及防截屏水印。每一项都是独立的精细工程量。</p>
+        </div>
+        <div class="mini-card">
+          <h3><span class="step-num">3</span>多租户安全硬隔离</h3>
+          <p>对外商业售卖必须保证不同客户之间彻底隔离。共享底层系统的容器桌面建议叠加 Kata 轻量虚拟化，或直接使用 KubeVirt 虚拟机；网络层同步限制桌面之间的互相访问，出口流量收拢到受控网关。</p>
+        </div>
+        <div class="mini-card">
+          <h3><span class="step-num">4</span>显卡成本测算与许可避坑</h3>
+          <p>显卡是云桌面最大的硬件支出。NVIDIA vGPU 需单独购买软件授权，硬件级切分（MIG）又仅限高端数据中心显卡；消费级显卡主要靠时间切片或 HAMi 软件配额。核算成本要以“单张显卡能稳稳支撑多少个体验达标的桌面”为准。</p>
+        </div>
+        <div class="mini-card">
+          <h3><span class="step-num">5</span>秒级开机与断线不丢现场</h3>
+          <p>用户习惯点开后一两秒就进入工作状态，这需要预热池、镜像懒加载和会话持久化协同配合。遇到网络闪断再重连时，必须精准回到原桌面，刚才打开的文档和窗口依然完好无损。</p>
+        </div>
+        <div class="mini-card">
+          <h3><span class="step-num">6</span>Windows 授权与企业防火墙</h3>
+          <p>提供 Windows 云桌面必须走虚拟机并配备微软正版 VDA 或 SA 授权，需要提前与采购和法务对齐。此外，许多企业内网仅放行 TCP 443 端口，必须提前部署 443 端口加密中继兜底，并在售前把网络要求沟通到位。</p>
+        </div>
+      </div>
+
+      <div class="rollout-tips">
+        <p><strong>一句话总结选型思路：</strong>用 Kubernetes 把底层算力与运维统一起来，Linux 走容器降本提速、Windows 走 KubeVirt 虚拟机保兼容与隔离，再用成熟的开源外壳先跑通业务闭环，最后把核心研发力量集中投入到流化弱网体验、中文外设细节与企业安全管控上。</p>
+      </div>
+    </section>
+
+    <footer>
+      <span>在 Kubernetes 上做云桌面 · 技术原理与选型指南</span>
+      <span>支持浅色 / 深色主题，默认跟随系统并支持手动切换</span>
+    </footer>
+  </div>
+
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="图片放大预览">
+    <img id="lightbox-img" src="" alt="" />
+  </div>
+
+  <script>
+    (function initThemeToggle() {
+      const STORAGE_KEY = 'happy-guide-theme';
+      const root = document.documentElement;
+      const btn = document.getElementById('theme-toggle');
+      if (!btn) return;
+      const iconSun = btn.querySelector('.icon-sun');
+      const iconMoon = btn.querySelector('.icon-moon');
+      const label = btn.querySelector('.theme-toggle-label');
+      const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
+
+      function getEffectiveTheme() {
+        const explicit = root.dataset.theme;
+        if (explicit === 'light' || explicit === 'dark') return explicit;
+        return mediaQuery.matches ? 'dark' : 'light';
+      }
+
+      function syncButton() {
+        const isDark = getEffectiveTheme() === 'dark';
+        iconSun.style.display = isDark ? 'block' : 'none';
+        iconMoon.style.display = isDark ? 'none' : 'block';
+        label.textContent = isDark ? '切换浅色' : '切换深色';
+        btn.setAttribute('aria-label', isDark ? '切换到浅色主题' : '切换到深色主题');
+        btn.setAttribute('aria-pressed', String(isDark));
+      }
+
+      btn.addEventListener('click', () => {
+        const next = getEffectiveTheme() === 'dark' ? 'light' : 'dark';
+        root.dataset.theme = next;
+        try { localStorage.setItem(STORAGE_KEY, next); } catch (e) {}
+        syncButton();
+      });
+
+      if (typeof mediaQuery.addEventListener === 'function') {
+        mediaQuery.addEventListener('change', () => {
+          if (!root.dataset.theme) syncButton();
+        });
+      }
+
+      syncButton();
+    })();
+
+    (function initLightbox() {
+      const lightbox = document.getElementById('lightbox');
+      const lightboxImg = document.getElementById('lightbox-img');
+      if (!lightbox || !lightboxImg) return;
+
+      document.querySelectorAll('figure img').forEach(img => {
+        img.addEventListener('click', () => {
+          lightboxImg.src = img.src;
+          lightboxImg.alt = img.alt;
+          lightbox.classList.add('open');
+        });
+      });
+
+      const close = () => lightbox.classList.remove('open');
+      lightbox.addEventListener('click', close);
+      document.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
+    })();
+
+    const SCENES = {
+      demo: {
+        title: 'Selkies 桌面镜像 或 linuxserver.io webtop',
+        body: '无需搭建完整集群，在任意装有 Docker 的电脑上执行一条启动命令，浏览器访问本地端口即可在半小时内体验完整的云端 Linux 桌面，适合前期快速直观感受效果。',
+        meta: ['零门槛上手', '浏览器免安装直连', '半小时验证画质与操作手感']
+      },
+      gpu: {
+        title: 'Selkies（GPU 镜像）+ GPU Operator + HAMi + Kata + 自研调度中枢',
+        body: '面向 3D 建模、图形渲染与 AI 开发工作站场景：GPU Operator 自动接管显卡驱动，HAMi 将单张显卡按配额切分给多位设计师，Kata 补齐多租户安全边界，自研会话中枢管理分配与重连。',
+        meta: ['显卡硬件编码 60 帧', '单卡多人共享降本', '强安全隔离']
+      },
+      commercial: {
+        title: 'Kasm Workspaces 或 IsardVDI 产品外壳 + 持续打磨流化层',
+        body: '想要尽快拿到第一批付费客户时，先采用现成的桌面管理门户把账号、权限、审计和资源池跑通，显著缩短上线周期，再把研发重心逐步投入到弱网流化体验与行业外设适配上。',
+        meta: ['最快跑通商业闭环', '自带门户与审计能力', '流化层可分阶段增强']
+      },
+      windows: {
+        title: 'KubeVirt 虚拟机 + 微软 RDP 协议 + Guacamole / 自研接入网关',
+        body: '企业常规 Windows 办公桌面的标准解法：由 KubeVirt 在 K8s 集群中运行 Windows 10/11 虚拟机，通过原生 RDP 协议保障办公清晰度与带宽效率，同时提前落实微软正版 VDA/SA 授权。',
+        meta: ['完整 Windows 10/11 兼容', '天然虚拟机级硬隔离', '需规划微软正版授权']
+      },
+      existing: {
+        title: 'Apache Guacamole 或 RustDesk（无需引入 K8s）',
+        body: '如果目标只是让员工用浏览器或手机远程连回公司现有的办公电脑和服务器，无需新建桌面池和编排底座，直接部署轻量网页网关或自建中继的远控工具即可满足需求。',
+        meta: ['架构最轻', '直接复用存量主机', '部署运维成本极低']
+      }
+    };
+
+    const output = document.getElementById('advisor-output');
+    const buttons = document.querySelectorAll('.advisor-btn');
+
+    function renderScene(key) {
+      const s = SCENES[key];
+      output.replaceChildren();
+      const h4 = document.createElement('h4');
+      h4.textContent = s.title;
+      const p = document.createElement('p');
+      p.textContent = s.body;
+      const meta = document.createElement('div');
+      meta.className = 'advisor-meta';
+      s.meta.forEach(m => {
+        const span = document.createElement('span');
+        span.textContent = m;
+        meta.appendChild(span);
+      });
+      output.append(h4, p, meta);
+    }
+
+    buttons.forEach(btn => {
+      btn.addEventListener('click', () => {
+        buttons.forEach(b => b.setAttribute('aria-selected', 'false'));
+        btn.setAttribute('aria-selected', 'true');
+        renderScene(btn.dataset.scene);
+      });
+    });
+
+    renderScene('demo');
+  </script>
+</body>
+</html>

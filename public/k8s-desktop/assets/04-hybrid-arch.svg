@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 500" width="1200" height="500">
+  <defs>
+    <marker id="arr-b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#007AFF"/>
+    </marker>
+    <marker id="arr-t" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#0D9488"/>
+    </marker>
+    <marker id="arr-i" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#6366F1"/>
+    </marker>
+    <filter id="shadow" x="-4%" y="-4%" width="108%" height="112%">
+      <feDropShadow dx="0" dy="2" stdDeviation="4" flood-color="#0F172A" flood-opacity="0.06"/>
+    </filter>
+  </defs>
+
+  <rect width="1200" height="500" rx="16" fill="#F8FAFC"/>
+
+  <!-- Header -->
+  <text x="48" y="50" font-family="'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="22" font-weight="600" fill="#0F172A">推荐混合架构：一套控制底座，同时承载多种云桌面</text>
+  <text x="48" y="76" font-family="'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="14" fill="#64748B">用户只面对一个登录门户，运维只管一套平台，底层按系统需求自动分配最经济的运行形态</text>
+
+  <!-- Top Row: Unified Portal & Access -->
+  <rect x="48" y="102" width="1104" height="72" rx="12" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5" filter="url(#shadow)"/>
+  <rect x="68" y="124" width="116" height="28" rx="14" fill="#0F172A"/>
+  <text x="126" y="142" text-anchor="middle" font-family="'PingFang SC', sans-serif" font-size="12" font-weight="600" fill="#FFFFFF">统一入口与中台</text>
+  <text x="202" y="136" font-family="'PingFang SC', sans-serif" font-size="14.5" font-weight="600" fill="#0F172A">浏览器 / 专用客户端 / 瘦终端  →  统一网关 · 统一账号 · 统一会话调度 · 统一云盘与审计</text>
+  <text x="202" y="158" font-family="'PingFang SC', sans-serif" font-size="12.5" fill="#64748B">使用体验完全一致，不需要为不同操作系统搭建两套割裂的产品和账单系统</text>
+
+  <!-- Middle Bar: K8s Control Plane -->
+  <line x1="600" y1="174" x2="600" y2="206" stroke="#007AFF" stroke-width="2" marker-end="url(#arr-b)"/>
+  <rect x="240" y="210" width="720" height="52" rx="10" fill="#EFF6FF" stroke="#93C5FD" stroke-width="1.5"/>
+  <text x="600" y="233" text-anchor="middle" font-family="'PingFang SC', sans-serif" font-size="15" font-weight="700" fill="#1D4ED8">Kubernetes 统一控制面（集群调度 · 显卡分配 · 网络与存储编排）</text>
+  <text x="600" y="252" text-anchor="middle" font-family="'PingFang SC', sans-serif" font-size="12" fill="#3B82F6">同一套运维体系，按桌面类型向下派发容器或虚拟机</text>
+
+  <!-- Three Branch Arrows -->
+  <path d="M 380 262 L 380 282 L 222 282 L 222 302" fill="none" stroke="#0D9488" stroke-width="2" marker-end="url(#arr-t)"/>
+  <line x1="600" y1="262" x2="600" y2="302" stroke="#007AFF" stroke-width="2" marker-end="url(#arr-b)"/>
+  <path d="M 820 262 L 820 282 L 978 282 L 978 302" fill="none" stroke="#6366F1" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#arr-i)"/>
+
+  <!-- Track 1: Linux Container Desktop -->
+  <rect x="48" y="306" width="348" height="162" rx="12" fill="#FFFFFF" stroke="#5EEAD4" stroke-width="1.5" filter="url(#shadow)"/>
+  <rect x="66" y="324" width="96" height="24" rx="12" fill="#0D9488"/>
+  <text x="114" y="340" text-anchor="middle" font-family="'PingFang SC', sans-serif" font-size="11.5" font-weight="600" fill="#FFFFFF">容器路线主力</text>
+  <text x="174" y="341" font-family="'PingFang SC', sans-serif" font-size="15.5" font-weight="600" fill="#0F172A">Linux 云桌面</text>
+  <text x="66" y="372" font-family="'PingFang SC', sans-serif" font-size="12.5" fill="#334155">• 秒级开机，配合预热池可达 1–2 秒进入</text>
+  <text x="66" y="395" font-family="'PingFang SC', sans-serif" font-size="12.5" fill="#334155">• 单台服务器能放更多桌面，算力成本最低</text>
+  <text x="66" y="418" font-family="'PingFang SC', sans-serif" font-size="12.5" fill="#334155">• 对外多租户可套 Kata 轻量虚拟化加固</text>
+  <rect x="66" y="432" width="312" height="24" rx="6" fill="#F0FDFA"/>
+  <text x="222" y="448" text-anchor="middle" font-family="'PingFang SC', sans-serif" font-size="11.5" font-weight="600" fill="#0F766E">适用：研发办公、浏览器安全隔离、GPU 工作站</text>
+
+  <!-- Track 2: Windows KubeVirt VM Desktop -->
+  <rect x="426" y="306" width="348" height="162" rx="12" fill="#FFFFFF" stroke="#93C5FD" stroke-width="1.5" filter="url(#shadow)"/>
+  <rect x="444" y="324" width="106" height="24" rx="12" fill="#007AFF"/>
+  <text x="497" y="340" text-anchor="middle" font-family="'PingFang SC', sans-serif" font-size="11.5" font-weight="600" fill="#FFFFFF">KubeVirt 虚拟机</text>
+  <text x="562" y="341" font-family="'PingFang SC', sans-serif" font-size="15.5" font-weight="600" fill="#0F172A">Windows 云桌面</text>
+  <text x="444" y="372" font-family="'PingFang SC', sans-serif" font-size="12.5" fill="#334155">• 每台桌面拥有独立完整操作系统与系统盘</text>
+  <text x="444" y="395" font-family="'PingFang SC', sans-serif" font-size="12.5" fill="#334155">• 天然虚拟机级硬隔离，支持 Windows 10/11</text>
+  <text x="444" y="418" font-family="'PingFang SC', sans-serif" font-size="12.5" fill="#334155">• 搭配 RDP 协议与显卡直通 / vGPU 授权</text>
+  <rect x="444" y="432" width="312" height="24" rx="6" fill="#EFF6FF"/>
+  <text x="600" y="448" text-anchor="middle" font-family="'PingFang SC', sans-serif" font-size="11.5" font-weight="600" fill="#1D4ED8">适用：常规 Windows 办公、强合规金融政务</text>
+
+  <!-- Track 3: Future Extension Cloud Phone -->
+  <rect x="804" y="306" width="348" height="162" rx="12" fill="#FFFFFF" stroke="#C7D2FE" stroke-width="1.5" stroke-dasharray="6 4" filter="url(#shadow)"/>
+  <rect x="822" y="324" width="96" height="24" rx="12" fill="#6366F1"/>
+  <text x="870" y="340" text-anchor="middle" font-family="'PingFang SC', sans-serif" font-size="11.5" font-weight="600" fill="#FFFFFF">平滑横向扩展</text>
+  <text x="930" y="341" font-family="'PingFang SC', sans-serif" font-size="15.5" font-weight="600" fill="#0F172A">云手机等新形态</text>
+  <text x="822" y="372" font-family="'PingFang SC', sans-serif" font-size="12.5" fill="#334155">• 同一控制面接入 ARM 服务器与安卓容器</text>
+  <text x="822" y="395" font-family="'PingFang SC', sans-serif" font-size="12.5" fill="#334155">• 复用现有网关、流化推流与账号计费能力</text>
+  <text x="822" y="418" font-family="'PingFang SC', sans-serif" font-size="12.5" fill="#334155">• 业务扩展新形态时无需推倒重来</text>
+  <rect x="822" y="432" width="312" height="24" rx="6" fill="#EEF2FF"/>
+  <text x="978" y="448" text-anchor="middle" font-family="'PingFang SC', sans-serif" font-size="11.5" font-weight="600" fill="#4338CA">适用：云手机、移动应用测试与安全沙箱</text>
+</svg>

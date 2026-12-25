@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 470" width="1200" height="470">
+  <defs>
+    <filter id="shadow" x="-4%" y="-4%" width="108%" height="112%">
+      <feDropShadow dx="0" dy="2" stdDeviation="4" flood-color="#0F172A" flood-opacity="0.06"/>
+    </filter>
+  </defs>
+
+  <rect width="1200" height="470" rx="16" fill="#F8FAFC"/>
+
+  <!-- Header -->
+  <text x="48" y="50" font-family="'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="22" font-weight="600" fill="#0F172A">一次按键的毫秒旅程：端到端 40–90 ms 延迟拆解</text>
+  <text x="48" y="76" font-family="'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="14" fill="#64748B">用户敲下键盘到眼前画面更新，必须接力跑完 5 个环节；网络抖动与编码效率决定了手感是否“跟手”</text>
+
+  <!-- Main Left Card: 5-Stage Waterfall Chart -->
+  <rect x="48" y="104" width="764" height="332" rx="14" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="72" y="136" font-family="'PingFang SC', sans-serif" font-size="14.5" font-weight="600" fill="#0F172A">各环节典型耗时分布（单位：毫秒 ms）</text>
+
+  <!-- Scale Gridlines (0 to 90ms mapped to x=196..700, 1ms = 5.6px) -->
+  <line x1="196" y1="152" x2="196" y2="348" stroke="#E2E8F0" stroke-width="1"/>
+  <line x1="364" y1="152" x2="364" y2="348" stroke="#E2E8F0" stroke-width="1" stroke-dasharray="3 3"/>
+  <line x1="476" y1="152" x2="476" y2="348" stroke="#10B981" stroke-width="1.5" stroke-dasharray="4 3"/>
+  <line x1="644" y1="152" x2="644" y2="348" stroke="#F59E0B" stroke-width="1.5" stroke-dasharray="4 3"/>
+  <text x="196" y="364" text-anchor="middle" font-family="'SF Mono', monospace" font-size="11" fill="#94A3B8">0 ms</text>
+  <text x="364" y="364" text-anchor="middle" font-family="'SF Mono', monospace" font-size="11" fill="#94A3B8">30 ms</text>
+  <text x="476" y="364" text-anchor="middle" font-family="'PingFang SC', sans-serif" font-size="11" font-weight="600" fill="#059669">50 ms 设计目标</text>
+  <text x="644" y="364" text-anchor="middle" font-family="'PingFang SC', sans-serif" font-size="11" font-weight="600" fill="#D97706">80 ms 办公目标</text>
+
+  <!-- Row 1: Capture 8-16ms -->
+  <text x="72" y="176" font-family="'PingFang SC', sans-serif" font-size="13" font-weight="600" fill="#0F172A">1. 画面采集</text>
+  <text x="72" y="192" font-family="'PingFang SC', sans-serif" font-size="11" fill="#64748B">60 帧每帧 16.7ms</text>
+  <rect x="196" y="162" width="90" height="24" rx="5" fill="#93C5FD"/>
+  <rect x="196" y="162" width="45" height="24" rx="5" fill="#2563EB"/>
+  <text x="296" y="179" font-family="'SF Mono', 'PingFang SC', sans-serif" font-size="12" font-weight="600" fill="#1E40AF" paint-order="stroke" stroke="#FFFFFF" stroke-width="5" stroke-linejoin="round">8–16 ms</text>
+
+  <!-- Row 2: Encode 3-10ms -->
+  <text x="72" y="216" font-family="'PingFang SC', sans-serif" font-size="13" font-weight="600" fill="#0F172A">2. 视频编码</text>
+  <text x="72" y="232" font-family="'PingFang SC', sans-serif" font-size="11" fill="#64748B">显卡硬编快于 CPU</text>
+  <rect x="286" y="202" width="56" height="24" rx="5" fill="#5EEAD4"/>
+  <rect x="286" y="202" width="17" height="24" rx="5" fill="#0D9488"/>
+  <text x="352" y="219" font-family="'SF Mono', 'PingFang SC', sans-serif" font-size="12" font-weight="600" fill="#0F766E" paint-order="stroke" stroke="#FFFFFF" stroke-width="5" stroke-linejoin="round">3–10 ms</text>
+
+  <!-- Row 3: Network 10-40ms -->
+  <text x="72" y="256" font-family="'PingFang SC', sans-serif" font-size="13" font-weight="600" fill="#0F172A">3. 网络传输</text>
+  <text x="72" y="272" font-family="'PingFang SC', sans-serif" font-size="11" fill="#D97706">最大波动变量</text>
+  <rect x="342" y="242" width="224" height="24" rx="5" fill="#FDE68A"/>
+  <rect x="342" y="242" width="56" height="24" rx="5" fill="#D97706"/>
+  <text x="576" y="259" font-family="'SF Mono', 'PingFang SC', sans-serif" font-size="12" font-weight="600" fill="#B45309" paint-order="stroke" stroke="#FFFFFF" stroke-width="5" stroke-linejoin="round">10–40 ms</text>
+
+  <!-- Row 4: Client Decode 3-8ms -->
+  <text x="72" y="296" font-family="'PingFang SC', sans-serif" font-size="13" font-weight="600" fill="#0F172A">4. 本地解码</text>
+  <text x="72" y="312" font-family="'PingFang SC', sans-serif" font-size="11" fill="#64748B">依赖本机硬解能力</text>
+  <rect x="566" y="282" width="45" height="24" rx="5" fill="#C7D2FE"/>
+  <rect x="566" y="282" width="17" height="24" rx="5" fill="#4F46E5"/>
+  <text x="621" y="299" font-family="'SF Mono', 'PingFang SC', sans-serif" font-size="12" font-weight="600" fill="#3730A3" paint-order="stroke" stroke="#FFFFFF" stroke-width="5" stroke-linejoin="round">3–8 ms</text>
+
+  <!-- Row 5: Render 8-16ms -->
+  <text x="72" y="336" font-family="'PingFang SC', sans-serif" font-size="13" font-weight="600" fill="#0F172A">5. 渲染上屏</text>
+  <text x="72" y="352" font-family="'PingFang SC', sans-serif" font-size="11" fill="#64748B">浏览器合成与刷新</text>
+  <rect x="611" y="322" width="90" height="24" rx="5" fill="#BAE6FD"/>
+  <rect x="611" y="322" width="45" height="24" rx="5" fill="#0284C7"/>
+  <text x="711" y="339" font-family="'SF Mono', 'PingFang SC', sans-serif" font-size="12" font-weight="600" fill="#0369A1" paint-order="stroke" stroke="#FFFFFF" stroke-width="5" stroke-linejoin="round">8–16 ms</text>
+
+  <!-- Bottom Total Summary Bar -->
+  <rect x="72" y="376" width="716" height="44" rx="8" fill="#F8FAFC" stroke="#E2E8F0"/>
+  <text x="90" y="403" font-family="'PingFang SC', sans-serif" font-size="13" font-weight="600" fill="#0F172A">总计约 40–90 ms</text>
+  <text x="232" y="403" font-family="'PingFang SC', sans-serif" font-size="12.5" fill="#475569">深色段 = 理想下限，浅色段 = 高负载上限 · 日常办公需控在 80ms 内，3D/游戏需 50ms 内</text>
+
+  <!-- Right Card: Weak Network Reality Check -->
+  <rect x="836" y="104" width="316" height="332" rx="14" fill="#FFFFFF" stroke="#FDE68A" stroke-width="1.5" filter="url(#shadow)"/>
+  <rect x="836" y="104" width="316" height="48" rx="14" fill="#FFFBEB"/>
+  <rect x="836" y="138" width="316" height="14" fill="#FFFBEB"/>
+  <text x="858" y="134" font-family="'PingFang SC', sans-serif" font-size="15.5" font-weight="600" fill="#92400E">弱网体验才是真正分水岭</text>
+
+  <rect x="858" y="168" width="272" height="70" rx="8" fill="#F8FAFC" stroke="#E2E8F0"/>
+  <text x="874" y="191" font-family="'PingFang SC', sans-serif" font-size="13.5" font-weight="600" fill="#0F172A">① 丢包 5% 依然画面连贯</text>
+  <text x="874" y="211" font-family="'PingFang SC', sans-serif" font-size="12" fill="#475569">通过智能纠错与重传策略，</text>
+  <text x="874" y="228" font-family="'PingFang SC', sans-serif" font-size="12" fill="#475569">不让轻微丢包演变成花屏或定格</text>
+
+  <rect x="858" y="250" width="272" height="70" rx="8" fill="#F8FAFC" stroke="#E2E8F0"/>
+  <text x="874" y="273" font-family="'PingFang SC', sans-serif" font-size="13.5" font-weight="600" fill="#0F172A">② 带宽骤降时“降清不卡死”</text>
+  <text x="874" y="293" font-family="'PingFang SC', sans-serif" font-size="12" fill="#475569">网速掉到 2 Mbps 时自动降低画质</text>
+  <text x="874" y="310" font-family="'PingFang SC', sans-serif" font-size="12" fill="#475569">优先保住鼠标和打字的顺畅操作</text>
+
+  <rect x="858" y="332" width="272" height="86" rx="8" fill="#FFFBEB" stroke="#FDE68A"/>
+  <text x="874" y="355" font-family="'PingFang SC', sans-serif" font-size="13.5" font-weight="600" fill="#92400E">③ 切换网络时无感重连</text>
+  <text x="874" y="375" font-family="'PingFang SC', sans-serif" font-size="12" fill="#78350F">Wi-Fi 切热点或短暂断网后自动恢复，</text>
+  <text x="874" y="392" font-family="'PingFang SC', sans-serif" font-size="12" fill="#78350F">打开的文档与声音节奏不乱套，</text>
+  <text x="874" y="409" font-family="'PingFang SC', sans-serif" font-size="12" fill="#78350F">这正是商业协议与开源方案的核心差距</text>
+</svg>
