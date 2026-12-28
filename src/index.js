@@ -6,6 +6,7 @@ const SECTIONS = [
   'agents-knowledge',
   'voice-call',
   'k8s-desktop',
+  'cftunnel',
 ];
 
 export default {

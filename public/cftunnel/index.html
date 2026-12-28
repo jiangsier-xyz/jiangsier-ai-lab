@@ -1,0 +1,1004 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Cloudflare Tunnel 原理与用法 | 姜丝儿 AI 研究所</title>
+  <link rel="icon" href="/favicon.ico?v=2" sizes="any" />
+  <meta name="description" content="以通俗视角介绍 Cloudflare Tunnel 由内向外建立加密长连接的核心原理、请求流转 6 步旅程、快速/远程/本地三种使用方式、可转发的服务类型、多副本高可用与场景速查。" />
+  <meta name="keywords" content="Cloudflare Tunnel,cloudflared,内网穿透,零公网 IP,反向连接,Cloudflare Access,私有网络路由,内网安全接入" />
+  <meta name="robots" content="index, follow, max-image-preview:large" />
+  <meta name="baidu-site-verification" content="codeva-xFy5NlmYBj" />
+  <meta name="google-site-verification" content="ZTf83Sb9V5Uo7dT-XDJd_47Jrrla3ZjVLM3wVMmggm4" />
+  <link rel="canonical" href="https://lab.langauto.tech/cftunnel/" />
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="姜丝儿 AI 研究所" />
+  <meta property="og:title" content="Cloudflare Tunnel 原理与用法 | 姜丝儿 AI 研究所" />
+  <meta property="og:description" content="以通俗视角介绍 Cloudflare Tunnel 由内向外建立加密长连接的核心原理、请求流转 6 步旅程、快速/远程/本地三种使用方式、可转发的服务类型、多副本高可用与场景速查。" />
+  <meta property="og:url" content="https://lab.langauto.tech/cftunnel/" />
+  <meta property="og:locale" content="zh_CN" />
+  <meta property="og:image" content="https://lab.langauto.tech/portal/assets/cftunnel.webp" />
+  <meta property="og:image:type" content="image/webp" />
+  <meta property="og:image:width" content="1024" />
+  <meta property="og:image:height" content="1024" />
+  <meta property="og:image:alt" content="Cloudflare Tunnel 原理与用法专题海报" />
+  <meta property="article:section" content="内网安全接入" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Cloudflare Tunnel 原理与用法 | 姜丝儿 AI 研究所" />
+  <meta name="twitter:description" content="以通俗视角介绍 Cloudflare Tunnel 由内向外建立加密长连接的核心原理、请求流转 6 步旅程、快速/远程/本地三种使用方式、可转发的服务类型、多副本高可用与场景速查。" />
+  <meta name="twitter:image" content="https://lab.langauto.tech/portal/assets/cftunnel.webp" />
+  <meta name="twitter:image:alt" content="Cloudflare Tunnel 原理与用法专题海报" />
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "TechArticle",
+      "headline": "Cloudflare Tunnel 原理与用法",
+      "description": "以通俗视角介绍 Cloudflare Tunnel 由内向外建立加密长连接的核心原理、请求流转 6 步旅程、快速/远程/本地三种使用方式、可转发的服务类型、多副本高可用与场景速查。",
+      "url": "https://lab.langauto.tech/cftunnel/",
+      "mainEntityOfPage": "https://lab.langauto.tech/cftunnel/",
+      "image": "https://lab.langauto.tech/portal/assets/cftunnel.webp",
+      "inLanguage": "zh-CN",
+      "articleSection": "内网安全接入",
+      "publisher": {
+        "@type": "Organization",
+        "name": "姜丝儿 AI 研究所",
+        "url": "https://lab.langauto.tech/"
+      }
+    }
+  </script>
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('happy-guide-theme');
+        if (saved === 'light' || saved === 'dark') {
+          document.documentElement.dataset.theme = saved;
+        }
+      } catch (e) {}
+    })();
+  </script>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --app-surface: var(--color-background-primary, light-dark(#ffffff, #1c1c1e));
+      --app-raised: var(--color-background-secondary, light-dark(#f7f8fa, #252528));
+      --app-text: var(--color-text-primary, light-dark(#111827, #f3f4f6));
+      --app-muted: var(--color-text-secondary, light-dark(#4b5563, #a1a1aa));
+      --app-faint: var(--color-text-tertiary, light-dark(#6b7280, #71717a));
+      --app-border: var(--color-border-primary, light-dark(#e5e7eb, #303036));
+      --app-accent: var(--color-ring-primary, light-dark(#007aff, #0a84ff));
+      --app-accent-soft: color-mix(in srgb, var(--app-accent) 11%, var(--app-surface));
+      --app-code-bg: var(--happy-code-background, light-dark(#f6f8fa, #14171c));
+      --app-font: var(--font-sans, 'PingFang SC', 'Hiragino Sans GB', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif);
+      --app-mono: var(--font-mono, 'SF Mono', ui-monospace, Menlo, Monaco, monospace);
+    }
+
+    :root[data-theme="light"] {
+      color-scheme: light;
+      --app-surface: #ffffff;
+      --app-raised: #f7f8fa;
+      --app-text: #111827;
+      --app-muted: #4b5563;
+      --app-faint: #6b7280;
+      --app-border: #e5e7eb;
+      --app-accent: #007aff;
+      --app-code-bg: #f6f8fa;
+    }
+
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+      --app-surface: #1c1c1e;
+      --app-raised: #252528;
+      --app-text: #f3f4f6;
+      --app-muted: #a1a1aa;
+      --app-faint: #71717a;
+      --app-border: #303036;
+      --app-accent: #0a84ff;
+      --app-code-bg: #14171c;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--app-surface);
+      color: var(--app-text);
+      font-family: var(--app-font);
+      font-size: 15px;
+      line-height: 1.65;
+      font-synthesis: none;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .layout {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 40px 24px 80px;
+    }
+
+    header.doc-header {
+      padding-bottom: 24px;
+      border-bottom: 1px solid var(--app-border);
+      margin-bottom: 32px;
+    }
+
+    .header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+
+    .eyebrow {
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      color: var(--app-accent);
+    }
+
+    .theme-toggle {
+      appearance: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--app-border);
+      background: var(--app-raised);
+      color: var(--app-muted);
+      font-family: var(--app-font);
+      font-size: 12px;
+      font-weight: 500;
+      line-height: 1.2;
+      cursor: pointer;
+      transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
+    }
+
+    .theme-toggle:hover {
+      color: var(--app-accent);
+      border-color: var(--app-accent);
+      background: var(--app-accent-soft);
+    }
+
+    .theme-toggle:focus-visible {
+      outline: 2px solid var(--app-accent);
+      outline-offset: 2px;
+    }
+
+    .theme-toggle svg {
+      width: 14px;
+      height: 14px;
+      flex-shrink: 0;
+    }
+
+    h1 {
+      font-size: 28px;
+      line-height: 1.3;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      margin: 0 0 12px;
+    }
+
+    .lead {
+      font-size: 15px;
+      color: var(--app-muted);
+      margin: 0 0 18px;
+      max-width: 780px;
+    }
+
+    .lead-source {
+      display: block;
+      margin-top: 8px;
+      font-size: 13px;
+      color: var(--app-faint);
+    }
+
+    .lead-source a, section a, footer a {
+      color: var(--app-accent);
+      text-decoration: none;
+    }
+
+    .lead-source a {
+      word-break: break-all;
+    }
+
+    .lead-source a:hover, section a:hover, footer a:hover {
+      text-decoration: underline;
+    }
+
+    nav.toc {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    nav.toc a {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--app-muted);
+      text-decoration: none;
+      padding: 4px 10px;
+      border: 1px solid var(--app-border);
+      border-radius: 6px;
+      transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
+    }
+
+    nav.toc a:hover {
+      color: var(--app-accent);
+      border-color: var(--app-accent);
+      background: var(--app-accent-soft);
+    }
+
+    section {
+      margin-top: 38px;
+      padding-top: 26px;
+      border-top: 1px solid var(--app-border);
+    }
+
+    section:first-of-type {
+      margin-top: 0;
+      padding-top: 0;
+      border-top: none;
+    }
+
+    h2 {
+      font-size: 20px;
+      line-height: 1.35;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      margin: 0 0 10px;
+    }
+
+    h3 {
+      font-size: 15px;
+      line-height: 1.4;
+      font-weight: 600;
+      margin: 0 0 6px;
+    }
+
+    p {
+      margin: 0 0 12px;
+    }
+
+    .section-sub {
+      color: var(--app-muted);
+      margin: 0 0 18px;
+    }
+
+    figure {
+      margin: 18px 0 20px;
+      padding: 0;
+    }
+
+    figure img {
+      display: block;
+      width: 100%;
+      height: auto;
+      border-radius: 10px;
+      border: 1px solid var(--app-border);
+      background: #f8fafc;
+      cursor: zoom-in;
+      transition: border-color 0.15s ease;
+    }
+
+    figure img:hover {
+      border-color: var(--app-accent);
+    }
+
+    figcaption {
+      margin-top: 8px;
+      font-size: 12px;
+      color: var(--app-faint);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .three-col {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px;
+      margin: 14px 0 6px;
+    }
+
+    @media (max-width: 780px) {
+      .three-col { grid-template-columns: 1fr; }
+    }
+
+    .col-block {
+      border-top: 2px solid var(--app-border);
+      padding-top: 12px;
+    }
+
+    .col-block.primary {
+      border-top-color: var(--app-accent);
+    }
+
+    .col-block.warn {
+      border-top-color: #d97706;
+    }
+
+    .col-block p {
+      font-size: 14px;
+      color: var(--app-muted);
+    }
+
+    .col-block p:last-child {
+      margin-bottom: 0;
+    }
+
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin: 16px 0;
+    }
+
+    @media (max-width: 720px) {
+      .card-grid { grid-template-columns: 1fr; }
+    }
+
+    .mini-card {
+      padding: 14px 16px;
+      border: 1px solid var(--app-border);
+      border-radius: 8px;
+      background: var(--app-raised);
+    }
+
+    .mini-card p {
+      margin: 0;
+      font-size: 14px;
+      color: var(--app-muted);
+    }
+
+    .step-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 20px;
+      height: 20px;
+      border-radius: 999px;
+      background: var(--app-accent-soft);
+      color: var(--app-accent);
+      font-size: 11px;
+      font-weight: 600;
+      margin-right: 6px;
+      vertical-align: 1px;
+    }
+
+    .tag {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--app-raised);
+      color: var(--app-muted);
+      border: 1px solid var(--app-border);
+      margin-left: 6px;
+      vertical-align: middle;
+    }
+
+    .tag.accent {
+      background: var(--app-accent-soft);
+      color: var(--app-accent);
+      border-color: color-mix(in srgb, var(--app-accent) 30%, transparent);
+    }
+
+    .tag.warn {
+      background: color-mix(in srgb, #f59e0b 14%, var(--app-surface));
+      color: #b45309;
+      border-color: color-mix(in srgb, #f59e0b 32%, transparent);
+    }
+
+    :root[data-theme="dark"] .tag.warn {
+      color: #fbbf24;
+    }
+
+    pre {
+      margin: 8px 0 0;
+      padding: 12px 14px;
+      background: var(--app-code-bg);
+      border: 1px solid var(--app-border);
+      border-radius: 8px;
+      overflow-x: auto;
+      font-family: var(--app-mono);
+      font-size: 12.5px;
+      line-height: 1.55;
+    }
+
+    code {
+      font-family: var(--app-mono);
+      font-size: 0.88em;
+      background: var(--app-code-bg);
+      padding: 1px 5px;
+      border-radius: 4px;
+    }
+
+    pre code {
+      background: none;
+      padding: 0;
+      font-size: inherit;
+    }
+
+    details.fold {
+      margin: 16px 0 4px;
+      border: 1px solid var(--app-border);
+      border-radius: 8px;
+      background: var(--app-raised);
+      padding: 10px 14px;
+    }
+
+    details.fold summary {
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--app-muted);
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    details.fold summary::-webkit-details-marker { display: none; }
+
+    details.fold summary::after {
+      content: '展开';
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--app-accent);
+    }
+
+    details.fold[open] summary::after {
+      content: '收起';
+    }
+
+    .fold-body {
+      margin-top: 10px;
+    }
+
+    .fold-label {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--app-muted);
+      margin: 12px 0 4px;
+    }
+
+    .fold-label:first-child {
+      margin-top: 2px;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      margin: 14px 0 4px;
+      border: 1px solid var(--app-border);
+      border-radius: 8px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      line-height: 1.55;
+      min-width: 580px;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--app-border);
+      vertical-align: top;
+    }
+
+    th {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--app-muted);
+      background: var(--app-raised);
+    }
+
+    tr:last-child td { border-bottom: none; }
+
+    .advisor {
+      border: 1px solid var(--app-border);
+      border-radius: 10px;
+      padding: 18px;
+      background: var(--app-raised);
+      margin-top: 14px;
+    }
+
+    .advisor-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .advisor-btn {
+      appearance: none;
+      font-family: var(--app-font);
+      font-size: 13px;
+      font-weight: 500;
+      padding: 6px 12px;
+      border-radius: 6px;
+      border: 1px solid var(--app-border);
+      background: var(--app-surface);
+      color: var(--app-text);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .advisor-btn:hover {
+      border-color: var(--app-accent);
+    }
+
+    .advisor-btn[aria-selected="true"] {
+      background: var(--app-accent);
+      color: #ffffff;
+      border-color: var(--app-accent);
+    }
+
+    .advisor-panel {
+      background: var(--app-surface);
+      border: 1px solid var(--app-border);
+      border-radius: 8px;
+      padding: 14px 16px;
+      min-height: 124px;
+    }
+
+    .advisor-panel h4 {
+      margin: 0 0 6px;
+      font-size: 15px;
+      font-weight: 600;
+    }
+
+    .advisor-panel p {
+      margin: 0;
+      font-size: 14px;
+      color: var(--app-muted);
+    }
+
+    .advisor-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 12px;
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid var(--app-border);
+    }
+
+    .advisor-meta span {
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--app-raised);
+      border: 1px solid var(--app-border);
+      color: var(--app-muted);
+    }
+
+    .rollout-tips {
+      margin-top: 18px;
+      padding: 13px 16px;
+      border-left: 3px solid var(--app-accent);
+      background: var(--app-raised);
+      border-radius: 0 8px 8px 0;
+      font-size: 14px;
+      color: var(--app-muted);
+    }
+
+    .rollout-tips p {
+      margin: 0;
+    }
+
+    footer {
+      margin-top: 44px;
+      padding-top: 16px;
+      border-top: 1px solid var(--app-border);
+      font-size: 12px;
+      color: var(--app-faint);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      z-index: 1000;
+      background: rgba(0, 0, 0, 0.78);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      cursor: zoom-out;
+    }
+
+    .lightbox.open {
+      display: flex;
+    }
+
+    .lightbox img {
+      max-width: min(1400px, 96vw);
+      max-height: 92vh;
+      width: auto;
+      height: auto;
+      border-radius: 10px;
+      background: #f8fafc;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.45);
+    }
+  </style>
+</head>
+<body>
+  <div class="layout">
+    <header class="doc-header">
+      <div class="header-top">
+        <div class="eyebrow">CLOUDFLARE TUNNEL · 内网安全接入指南</div>
+        <button type="button" class="theme-toggle" id="theme-toggle" aria-label="切换浅色或深色主题">
+          <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+          </svg>
+          <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+          <span class="theme-toggle-label">切换深色</span>
+        </button>
+      </div>
+      <h1>Cloudflare Tunnel 原理与用法</h1>
+      <p class="lead">
+        想把公司的管理后台、家里的 NAS 或本机刚搭好的演示页面开放给外部访问，不再需要申请公网 IP、配置路由器端口映射或在防火墙上“开洞”。<strong>Cloudflare Tunnel 让内网机器主动向外建立加密长连接，访客经由 Cloudflare 全球边缘网络直达服务，服务器全程零公网地址、零入站端口。</strong>
+      </p>
+      <nav class="toc" aria-label="章节导航">
+        <a href="#core-idea">一、由内向外思路</a>
+        <a href="#request-flow">二、一次请求旅程</a>
+        <a href="#modes">三、三种使用方式</a>
+        <a href="#services">四、可转发服务类型</a>
+        <a href="#roles">五、隧道、连接器与副本</a>
+        <a href="#scenarios">六、场景速查</a>
+      </nav>
+    </header>
+
+    <!-- Section 1 -->
+    <section id="core-idea">
+      <h2>一、传统难题与核心思路：由内向外的加密连接</h2>
+      <p class="section-sub">
+        过去想让外网打开一台内网机器上的服务，必须闯过三道坎；Cloudflare Tunnel 把连接方向彻底倒转过来，一次性绕开了这些麻烦，并且自 2021 年 4 月起向所有套餐免费开放。
+      </p>
+
+      <div class="three-col">
+        <div class="col-block warn">
+          <h3>公网地址难获取</h3>
+          <p>家庭宽带和不少办公网络处于运营商共享大内网（CGNAT，多户共用同一个公网出口）中，机器本身拿不到可被外网直接找到的公网 IP。</p>
+        </div>
+        <div class="col-block warn">
+          <h3>开端口招来暴力扫描</h3>
+          <p>在路由器或防火墙上每放行一个端口，就多留一扇可能被撬开的门。暴露在公网的远程登录（22）和 Windows 远程桌面（3389）端口每天都会遭到大量自动爆破。</p>
+        </div>
+        <div class="col-block warn">
+          <h3>IP 变动导致配置失效</h3>
+          <p>家庭宽带与不少云主机的公网 IP 会定期变化，一旦换了地址，域名解析记录和防火墙放行规则都得跟着重新调整。</p>
+        </div>
+      </div>
+
+      <p style="margin-top: 16px;">
+        <strong>Cloudflare Tunnel 的解法只抓住一个关键——连接方向朝外。</strong>只需要在你能控制的内网机器上安装一个轻量后台程序 <code>cloudflared</code>（官方称之为连接器）。这台机器只要能正常上网就行，启动后由它主动联系 Cloudflare 全球边缘节点，提前建好 4 条持久复用的加密长连接并挂在线上待命。外部访客打开你的域名时，请求先落到 Cloudflare，再顺着现成隧道安全送进内网。你的防火墙可以把所有入站端口全部锁死，从外网扫描完全看不到这台机器。
+      </p>
+
+      <figure>
+        <img src="./assets/01-outbound-tunnel.svg" alt="传统入站开放方式与 Cloudflare Tunnel 由内向外加密连接对比图" />
+        <figcaption>
+          <span>时序要点：先由内网主动建好隧道（⓪），再承接访客请求（①②③）并原路回传响应（④）</span>
+          <span>点击图片可放大查看</span>
+        </figcaption>
+      </figure>
+    </section>
+
+    <!-- Section 2 -->
+    <section id="request-flow">
+      <h2>二、一次请求的完整旅程</h2>
+      <p class="section-sub">
+        以访客在浏览器打开 <code>app.example.com</code> 为例，把请求从出发到返回页面的 6 个环节拆开来看。整个过程不需要在服务器上开放任何监听公网的端口。
+      </p>
+
+      <figure>
+        <img src="./assets/02-request-journey.svg" alt="访客访问 app.example.com 经过 Cloudflare DNS、边缘节点与隧道到达内网服务的 6 步流程图" />
+        <figcaption>
+          <span>域名托管至 Cloudflare 后，DNS 别名指向、全球就近接入与安全拦截均由平台自动串起</span>
+          <span>点击图片可放大查看</span>
+        </figcaption>
+      </figure>
+
+      <div class="rollout-tips">
+        <p><strong>两个容易忽略的幕后功臣：</strong>一是 <strong>Anycast 全球就近广播</strong>，让全球 300 多个城市的边缘节点共享同一组入口地址，自动把访客引到离他最近的一处；二是<strong>边缘安全安检</strong>，HTTPS 加密解码、防攻击拦截和 Access 身份校验都在 Cloudflare 边缘完成，恶意扫描和未登录请求根本触碰不到你的内网服务器。</p>
+      </div>
+    </section>
+
+    <!-- Section 3 -->
+    <section id="modes">
+      <h2>三、三种使用方式与长期稳定运行</h2>
+      <p class="section-sub">
+        Cloudflare Tunnel 提供三种常见用法，从“半分钟出临时演示链接”到“纳入团队代码评审的生产配置”按需挑选。
+      </p>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>使用方式</th>
+              <th>适用场景</th>
+              <th>前提条件</th>
+              <th>配置存放与修改</th>
+              <th>要点与注意事项</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>快速隧道</strong> <span class="tag warn">最快体验</span></td>
+              <td>临时演示页面、开发联调</td>
+              <td>免注册账号、免自有域名</td>
+              <td>无需写配置，一条命令输出随机 <code>trycloudflare.com</code> 网址</td>
+              <td>命令停止网址即失效、重启会换域名；并发上限 200 请求且不支持服务端持续推送消息；新版支持 <code>--allowed-mail</code> 邮箱验证码门槛</td>
+            </tr>
+            <tr>
+              <td><strong>远程管理隧道</strong> <span class="tag accent">官方推荐</span></td>
+              <td>长期运行的网站、后台与容器服务</td>
+              <td>免费 Cloudflare 账号 + 托管域名</td>
+              <td>路由规则存在云端网页，增删域名、改端口点几下自动生效，无需登录服务器重启</td>
+              <td>在控制台复制带令牌（Token）的安装命令即可上线；支持 Docker 一行令牌启动，多机部署同样轻松</td>
+            </tr>
+            <tr>
+              <td><strong>本地管理隧道</strong></td>
+              <td>需要版本管理与团队评审的工程环境</td>
+              <td>免费 Cloudflare 账号 + 托管域名</td>
+              <td>规则写在服务器本地 YAML 文件中，可提交进 Git 走自动化发布流程</td>
+              <td>与远程管理功能完全等价，区别只在于配置留在自己手里；一条隧道按哪种方式创建就按哪种方式维护</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p style="margin-top: 16px;">
+        <strong>正式使用建议注册为后台系统服务：</strong>测试时在前台直接运行命令即可，但长期对外服务应当把 <code>cloudflared</code> 注册成开机自启、崩溃自动拉起的后台服务（Linux、macOS、Windows 均支持一条命令完成安装），也可开启自动升级保持最新版本。容器和 Kubernetes 环境同样有官方镜像与成熟部署模板，此外 Cloudflare 推出的统一命令行工具 <code>cf</code> 也能一站式创建和管理隧道。
+      </p>
+
+      <details class="fold">
+        <summary>展开查看常用启动与部署命令示例</summary>
+        <div class="fold-body">
+          <p class="fold-label">1. 快速隧道（一条命令生成临时演示网址）</p>
+          <pre><code>cloudflared tunnel --url http://localhost:8080</code></pre>
+
+          <p class="fold-label">2. 远程管理隧道 · Docker Compose 启动示例</p>
+          <pre><code>services:
+  cloudflared:
+    image: cloudflare/cloudflared:latest
+    command: tunnel --no-autoupdate run --token &lt;你的隧道令牌&gt;
+    restart: unless-stopped</code></pre>
+
+          <p class="fold-label">3. 注册为开机自启的后台系统服务</p>
+          <pre><code># 远程管理隧道直接附带令牌安装
+sudo cloudflared service install &lt;你的隧道令牌&gt;</code></pre>
+        </div>
+      </details>
+    </section>
+
+    <!-- Section 4 -->
+    <section id="services">
+      <h2>四、能转发哪些服务与接入形态</h2>
+      <p class="section-sub">
+        Cloudflare Tunnel 不仅能发布网站，还能安全承载远程登录、Windows 远程桌面、文件共享、数据库通道，甚至把整片企业内网安全地开放给员工设备。
+      </p>
+
+      <div class="card-grid">
+        <div class="mini-card">
+          <h3><span class="step-num">1</span>网站、管理面板与 API <span class="tag accent">浏览器直达</span></h3>
+          <p>覆盖所有 HTTP / HTTPS 服务。访客用浏览器输入域名就能直接访问，内部也能按域名或路径前缀把流量分给不同的端口和主机，未匹配路径可用固定状态码（如 404）兜底。</p>
+        </div>
+        <div class="mini-card">
+          <h3><span class="step-num">2</span>远程运维与远程桌面 <span class="tag accent">支持网页直开</span></h3>
+          <p>支持 Linux 远程终端（SSH）、Windows 远程桌面（RDP）与内网文件共享（SMB）。访客既可在本地做安全代理并用短期证书免密登录，也可开启<strong>浏览器直接渲染</strong>——无需安装任何软件，登录门户在网页窗口里即可操作。</p>
+        </div>
+        <div class="mini-card">
+          <h3><span class="step-num">3</span>数据库等任意 TCP 通道</h3>
+          <p>支持转发数据库、游戏服务器、本机进程通道或跳板机模式（经一条隧道触达内网多台目标地址），在访客电脑通过 <code>cloudflared access</code> 建立本地安全代理后，原有客户端照常连接即可。</p>
+        </div>
+        <div class="mini-card">
+          <h3><span class="step-num">4</span>整片内网接入（私有网络路由）</h3>
+          <p>声明内网网段（如 <code>10.10.0.0/16</code>）后，安装了 Cloudflare One 客户端并登录企业账号的办公设备可直接按内网 IP 和主机名访问资源。相比把人整个放进内网的传统 VPN，它可精确控制到具体网段与主机，且全程留存访问审计日志。</p>
+        </div>
+      </div>
+
+      <figure>
+        <img src="./assets/03-access-decision.svg" alt="根据临时演示、公开网站、内部鉴权与整网访问选择接入形态的决策图" />
+        <figcaption>
+          <span>按“使用时长”与“谁来访问”两个维度，快速选定最合适的接入形态</span>
+          <span>点击图片可放大查看</span>
+        </figcaption>
+      </figure>
+    </section>
+
+    <!-- Section 5 -->
+    <section id="roles">
+      <h2>五、隧道、连接器与副本三个身份</h2>
+      <p class="section-sub">
+        Cloudflare 把“逻辑身份”和“干活的机器”拆成了三个独立概念，弄清这组关系，就能理解它为什么能做到单机宕机不断线、升级维护不中断。
+      </p>
+
+      <figure>
+        <img src="./assets/04-ha-replicas.svg" alt="隧道逻辑身份、连接器实例与多副本高可用分发架构图" />
+        <figcaption>
+          <span>每台副本自动连向至少两个数据中心维持 4 条加密长连接，单隧道最多支持 25 个副本、100 条并行连接</span>
+          <span>点击图片可放大查看</span>
+        </figcaption>
+      </figure>
+
+      <div class="rollout-tips">
+        <p><strong>身份与机器解耦的实际好处：</strong>平时需要升级 <code>cloudflared</code> 或重启服务器维护时，只需逐台重启不同机器上的副本，其余副本继续承接流量，访客毫无感知；业务量增长需要扩容时，拿同一个隧道令牌在新机器上多跑一个实例即可，域名与路由配置一行都不用改。</p>
+      </div>
+    </section>
+
+    <!-- Section 6 -->
+    <section id="scenarios">
+      <h2>六、场景速查</h2>
+      <p class="section-sub">
+        点击下方常见需求，快速查看对应的推荐做法。
+      </p>
+
+      <div class="advisor">
+        <div class="advisor-tabs" role="tablist" aria-label="按常见需求选择 Cloudflare Tunnel 用法">
+          <button type="button" class="advisor-btn" role="tab" aria-selected="true" data-scene="demo">临时分享本地页面</button>
+          <button type="button" class="advisor-btn" role="tab" aria-selected="false" data-scene="public">网站 / API 长期公开</button>
+          <button type="button" class="advisor-btn" role="tab" aria-selected="false" data-scene="restricted">公开但限制访问人群</button>
+          <button type="button" class="advisor-btn" role="tab" aria-selected="false" data-scene="browser">浏览器免装连 SSH / 桌面</button>
+          <button type="button" class="advisor-btn" role="tab" aria-selected="false" data-scene="tcp">客户端连数据库等 TCP</button>
+          <button type="button" class="advisor-btn" role="tab" aria-selected="false" data-scene="vpn">员工访问整个内网</button>
+          <button type="button" class="advisor-btn" role="tab" aria-selected="false" data-scene="ha">生产高可用 / 配置进 Git</button>
+        </div>
+        <div class="advisor-panel" id="advisor-output" role="tabpanel" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <footer>
+      <span>Cloudflare Tunnel 原理与用法 · 内网安全接入科普</span>
+      <span>支持浅色 / 深色主题，默认跟随系统并支持手动切换</span>
+    </footer>
+  </div>
+
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="图片放大预览">
+    <img id="lightbox-img" src="" alt="" />
+  </div>
+
+  <script>
+    (function initThemeToggle() {
+      const STORAGE_KEY = 'happy-guide-theme';
+      const root = document.documentElement;
+      const btn = document.getElementById('theme-toggle');
+      if (!btn) return;
+      const iconSun = btn.querySelector('.icon-sun');
+      const iconMoon = btn.querySelector('.icon-moon');
+      const label = btn.querySelector('.theme-toggle-label');
+      const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
+
+      function getEffectiveTheme() {
+        const explicit = root.dataset.theme;
+        if (explicit === 'light' || explicit === 'dark') return explicit;
+        return mediaQuery.matches ? 'dark' : 'light';
+      }
+
+      function syncButton() {
+        const isDark = getEffectiveTheme() === 'dark';
+        iconSun.style.display = isDark ? 'block' : 'none';
+        iconMoon.style.display = isDark ? 'none' : 'block';
+        label.textContent = isDark ? '切换浅色' : '切换深色';
+        btn.setAttribute('aria-label', isDark ? '切换到浅色主题' : '切换到深色主题');
+        btn.setAttribute('aria-pressed', String(isDark));
+      }
+
+      btn.addEventListener('click', () => {
+        const next = getEffectiveTheme() === 'dark' ? 'light' : 'dark';
+        root.dataset.theme = next;
+        try { localStorage.setItem(STORAGE_KEY, next); } catch (e) {}
+        syncButton();
+      });
+
+      if (typeof mediaQuery.addEventListener === 'function') {
+        mediaQuery.addEventListener('change', () => {
+          if (!root.dataset.theme) syncButton();
+        });
+      }
+
+      syncButton();
+    })();
+
+    (function initLightbox() {
+      const lightbox = document.getElementById('lightbox');
+      const lightboxImg = document.getElementById('lightbox-img');
+      if (!lightbox || !lightboxImg) return;
+
+      document.querySelectorAll('figure img').forEach(img => {
+        img.addEventListener('click', () => {
+          lightboxImg.src = img.src;
+          lightboxImg.alt = img.alt;
+          lightbox.classList.add('open');
+        });
+      });
+
+      const close = () => lightbox.classList.remove('open');
+      lightbox.addEventListener('click', close);
+      document.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
+    })();
+
+    const SCENES = {
+      demo: {
+        title: '快速隧道（可选加 --allowed-mail 邮箱验证）',
+        body: '无需注册账号或绑定域名，在本地运行一条命令即可生成临时公网网址发给同事预览；演示结束关闭命令行网址即失效。若希望限制打开对象，可开启邮箱一次性验证码。',
+        meta: ['零配置上手', '命令停用即失效', '支持邮箱验证码门槛']
+      },
+      public: {
+        title: '远程管理隧道 + 发布应用',
+        body: '在 Cloudflare 网页控制台创建隧道、将含令牌的安装命令部署到内网服务器，再绑定自定义域名指向内部端口。自动生成 DNS 解析与 HTTPS 证书，后续调整路由全部在网页完成。',
+        meta: ['官方推荐正式用法', '网页热更新路由', '全套餐免费']
+      },
+      restricted: {
+        title: '发布应用 + Cloudflare Access 身份策略',
+        body: '面向公司内部后台、测试环境或定向客户交付时，在边缘节点加上 Access 策略：访客必须先通过企业账号或邮箱验证身份，合法流量才沿隧道放行，未登录请求直接挡在门外。',
+        meta: ['先登录再进内网', '拦截未授权访问', '零暴露公网端口']
+      },
+      browser: {
+        title: '隧道 + Cloudflare Access 浏览器渲染',
+        body: '把 Linux 终端（SSH）、VNC 或 Windows 远程桌面直接渲染在网页窗口中，临时运维、外包人员或非技术同事登录门户点开就能用，电脑上不必装任何客户端软件。',
+        meta: ['零客户端安装', '支持 SSH / RDP / VNC', '适合临时运维与协同']
+      },
+      tcp: {
+        title: '访客侧 cloudflared access 本地代理',
+        body: '需要用本地数据库工具、脚本或原生客户端连内网任意 TCP 服务时，在访客电脑跑一条代理命令把加密隧道映射为本地端口，原有客户端照常连接，还可配合短期证书免密登录。',
+        meta: ['兼容任意 TCP 客户端', '支持短期证书免密', '全链路加密']
+      },
+      vpn: {
+        title: '私有网络路由 + Cloudflare One 客户端',
+        body: '在隧道中声明内网网段，员工在办公电脑安装 Cloudflare One 客户端并登录企业账号即可直连内网 IP 和主机名。权限可细控到网段与主机，并完整留存操作审计日志。',
+        meta: ['体验接近传统 VPN', '精细网段与主机权限', '自带审计日志']
+      },
+      ha: {
+        title: '多副本热备（生产高可用） / 本地管理隧道（配置进 Git）',
+        body: '生产环境用同一条隧道令牌在多台主机启动多个副本（最多 25 个），单机宕机或逐台升级不断线；若团队要求路由配置纳入 Git 评审与自动化流水线，则选用本地管理隧道维护 YAML 文件。',
+        meta: ['最多 25 副本 · 100 连接', '滚动升级零中断', '可选 Git 版本化管理']
+      }
+    };
+
+    const output = document.getElementById('advisor-output');
+    const buttons = document.querySelectorAll('.advisor-btn');
+
+    function renderScene(key) {
+      const s = SCENES[key];
+      output.replaceChildren();
+      const h4 = document.createElement('h4');
+      h4.textContent = s.title;
+      const p = document.createElement('p');
+      p.textContent = s.body;
+      const meta = document.createElement('div');
+      meta.className = 'advisor-meta';
+      s.meta.forEach(m => {
+        const span = document.createElement('span');
+        span.textContent = m;
+        meta.appendChild(span);
+      });
+      output.append(h4, p, meta);
+    }
+
+    buttons.forEach(btn => {
+      btn.addEventListener('click', () => {
+        buttons.forEach(b => b.setAttribute('aria-selected', 'false'));
+        btn.setAttribute('aria-selected', 'true');
+        renderScene(btn.dataset.scene);
+      });
+    });
+
+    renderScene('demo');
+  </script>
+</body>
+</html>

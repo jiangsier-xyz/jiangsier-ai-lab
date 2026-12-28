@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 470" width="1200" height="470">
+  <defs>
+    <marker id="arr-b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#007AFF"/>
+    </marker>
+    <marker id="arr-t" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#0D9488"/>
+    </marker>
+    <marker id="arr-a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#D97706"/>
+    </marker>
+    <marker id="arr-i" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#4F46E5"/>
+    </marker>
+    <filter id="shadow" x="-4%" y="-4%" width="108%" height="112%">
+      <feDropShadow dx="0" dy="2" stdDeviation="4" flood-color="#0F172A" flood-opacity="0.06"/>
+    </filter>
+  </defs>
+
+  <rect width="1200" height="470" rx="16" fill="#F8FAFC"/>
+
+  <!-- Header -->
+  <text x="48" y="50" font-family="'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="22" font-weight="600" fill="#0F172A">不同内网接入需求怎么选形态</text>
+  <text x="48" y="76" font-family="'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="14" fill="#64748B">先看是不是临时演示，再看谁来访问、要连单个应用还是整片内网，四条路径一目了然</text>
+
+  <!-- Left Root Card -->
+  <rect x="48" y="198" width="210" height="148" rx="14" fill="#0F172A" filter="url(#shadow)"/>
+  <text x="153" y="246" text-anchor="middle" font-family="'PingFang SC', sans-serif" font-size="16" font-weight="700" fill="#FFFFFF">待开放的内网资源</text>
+  <text x="153" y="274" text-anchor="middle" font-family="'PingFang SC', sans-serif" font-size="12.5" fill="#94A3B8">本机演示 · 网站后台</text>
+  <text x="153" y="294" text-anchor="middle" font-family="'PingFang SC', sans-serif" font-size="12.5" fill="#94A3B8">远程桌面 · 内网服务器</text>
+  <rect x="76" y="310" width="154" height="22" rx="11" fill="rgba(56,189,248,0.2)"/>
+  <text x="153" y="325" text-anchor="middle" font-family="'PingFang SC', sans-serif" font-size="11" font-weight="600" fill="#7DD3FC">按使用期限与访客分流</text>
+
+  <!-- Branch Lines -->
+  <path d="M 258 232 L 320 232 L 320 144 L 386 144" fill="none" stroke="#D97706" stroke-width="2" marker-end="url(#arr-a)"/>
+  <path d="M 258 258 L 336 258 L 336 232 L 386 232" fill="none" stroke="#007AFF" stroke-width="2" marker-end="url(#arr-b)"/>
+  <path d="M 258 286 L 336 286 L 336 320 L 386 320" fill="none" stroke="#0D9488" stroke-width="2" marker-end="url(#arr-t)"/>
+  <path d="M 258 312 L 320 312 L 320 408 L 386 408" fill="none" stroke="#4F46E5" stroke-width="2" marker-end="url(#arr-i)"/>
+
+  <!-- Path 1 -->
+  <rect x="392" y="106" width="760" height="74" rx="12" fill="#FFFFFF" stroke="#FDE68A" stroke-width="1.5" filter="url(#shadow)"/>
+  <rect x="410" y="128" width="136" height="28" rx="8" fill="#FEF3C7"/>
+  <text x="478" y="146" text-anchor="middle" font-family="'PingFang SC', sans-serif" font-size="12.5" font-weight="700" fill="#B45309">临时演示 / 开发联调</text>
+  <text x="564" y="137" font-family="'PingFang SC', sans-serif" font-size="15" font-weight="600" fill="#0F172A">快速隧道（免账号、一条命令拿到随机网址）</text>
+  <text x="564" y="160" font-family="'PingFang SC', sans-serif" font-size="12.5" fill="#475569">停用即失效，重启会换网址；可加邮箱一次性验证码参数，给临时预览加一道门</text>
+
+  <!-- Path 2 -->
+  <rect x="392" y="194" width="760" height="74" rx="12" fill="#FFFFFF" stroke="#BFDBFE" stroke-width="1.5" filter="url(#shadow)"/>
+  <rect x="410" y="216" width="136" height="28" rx="8" fill="#DBEAFE"/>
+  <text x="478" y="234" text-anchor="middle" font-family="'PingFang SC', sans-serif" font-size="12.5" font-weight="700" fill="#1D4ED8">面向公网匿名访客</text>
+  <text x="564" y="225" font-family="'PingFang SC', sans-serif" font-size="15" font-weight="600" fill="#0F172A">发布应用（绑定自定义公开域名直连 Web 服务）</text>
+  <text x="564" y="248" font-family="'PingFang SC', sans-serif" font-size="12.5" fill="#475569">适合官网、公开博客与对外 API，访客用浏览器直达，自动享有 HTTPS 与边缘防护</text>
+
+  <!-- Path 3 -->
+  <rect x="392" y="282" width="760" height="74" rx="12" fill="#FFFFFF" stroke="#99F6E4" stroke-width="1.5" filter="url(#shadow)"/>
+  <rect x="410" y="304" width="136" height="28" rx="8" fill="#CCFBF1"/>
+  <text x="478" y="322" text-anchor="middle" font-family="'PingFang SC', sans-serif" font-size="12.5" font-weight="700" fill="#0F766E">限定内部同事或客户</text>
+  <text x="564" y="313" font-family="'PingFang SC', sans-serif" font-size="15" font-weight="600" fill="#0F172A">发布应用 + Cloudflare Access 身份鉴权（先登录、后放行）</text>
+  <text x="564" y="336" font-family="'PingFang SC', sans-serif" font-size="12.5" fill="#475569">适合管理后台、SSH 终端与 Windows 远程桌面；更支持浏览器直接渲染，访客零安装</text>
+
+  <!-- Path 4 -->
+  <rect x="392" y="370" width="760" height="74" rx="12" fill="#FFFFFF" stroke="#C7D2FE" stroke-width="1.5" filter="url(#shadow)"/>
+  <rect x="410" y="392" width="136" height="28" rx="8" fill="#E0E7FF"/>
+  <text x="478" y="410" text-anchor="middle" font-family="'PingFang SC', sans-serif" font-size="12.5" font-weight="700" fill="#3730A3">访问整片内网 IP</text>
+  <text x="564" y="401" font-family="'PingFang SC', sans-serif" font-size="15" font-weight="600" fill="#0F172A">私有网络路由 + Cloudflare One 客户端（体验接近 VPN）</text>
+  <text x="564" y="424" font-family="'PingFang SC', sans-serif" font-size="12.5" fill="#475569">把内网网段整段接入，员工登录后直连内网 IP，权限可精细到主机名并留存审计日志</text>
+</svg>

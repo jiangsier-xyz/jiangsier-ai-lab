@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 480" width="1200" height="480">
+  <defs>
+    <marker id="arr-b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#007AFF"/>
+    </marker>
+    <marker id="arr-t" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#0D9488"/>
+    </marker>
+    <filter id="shadow" x="-4%" y="-4%" width="108%" height="112%">
+      <feDropShadow dx="0" dy="2" stdDeviation="4" flood-color="#0F172A" flood-opacity="0.06"/>
+    </filter>
+  </defs>
+
+  <rect width="1200" height="480" rx="16" fill="#F8FAFC"/>
+
+  <!-- Header -->
+  <text x="48" y="50" font-family="'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="22" font-weight="600" fill="#0F172A">高可用秘密：把“隧道身份”与“运行实例”分开管理</text>
+  <text x="48" y="76" font-family="'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="14" fill="#64748B">多台服务器共用同一个隧道令牌自动组成热备副本，单机宕机或逐台升级时业务不中断</text>
+
+  <!-- Left: Visitor + Cloudflare Edge -->
+  <rect x="48" y="108" width="236" height="224" rx="14" fill="#EFF6FF" stroke="#93C5FD" stroke-width="1.5" filter="url(#shadow)"/>
+  <rect x="68" y="128" width="132" height="22" rx="11" fill="#007AFF"/>
+  <text x="134" y="143" text-anchor="middle" font-family="'PingFang SC', sans-serif" font-size="11" font-weight="600" fill="#FFFFFF">Cloudflare 边缘网络</text>
+  <text x="68" y="176" font-family="'PingFang SC', sans-serif" font-size="15.5" font-weight="600" fill="#0F172A">智能就近分发</text>
+  <text x="68" y="202" font-family="'PingFang SC', sans-serif" font-size="12.5" fill="#334155">收到访客请求后，自动挑</text>
+  <text x="68" y="222" font-family="'PingFang SC', sans-serif" font-size="12.5" fill="#334155">选地理距离最近且状态健</text>
+  <text x="68" y="242" font-family="'PingFang SC', sans-serif" font-size="12.5" fill="#334155">康的副本下发流量。</text>
+  <rect x="68" y="264" width="196" height="46" rx="8" fill="#FFFFFF" stroke="#BFDBFE"/>
+  <text x="166" y="284" text-anchor="middle" font-family="'PingFang SC', sans-serif" font-size="11.5" font-weight="600" fill="#1D4ED8">单副本故障自动绕行</text>
+  <text x="166" y="301" text-anchor="middle" font-family="'PingFang SC', sans-serif" font-size="11" fill="#475569">无需人工切域名或改配置</text>
+
+  <!-- Arrows Edge -> Replicas -->
+  <path d="M 284 180 L 326 180 L 326 146 L 368 146" fill="none" stroke="#007AFF" stroke-width="2" marker-end="url(#arr-b)"/>
+  <line x1="284" y1="220" x2="368" y2="220" stroke="#007AFF" stroke-width="2" marker-end="url(#arr-b)"/>
+  <path d="M 284 260 L 326 260 L 326 294 L 368 294" fill="none" stroke="#007AFF" stroke-width="2" stroke-dasharray="4 3" marker-end="url(#arr-b)"/>
+
+  <!-- Middle: Replicas (Connectors) -->
+  <rect x="374" y="112" width="330" height="64" rx="10" fill="#FFFFFF" stroke="#5EEAD4" stroke-width="1.5" filter="url(#shadow)"/>
+  <rect x="390" y="128" width="66" height="22" rx="6" fill="#0D9488"/>
+  <text x="423" y="143" text-anchor="middle" font-family="'PingFang SC', sans-serif" font-size="11" font-weight="600" fill="#FFFFFF">副本 1</text>
+  <text x="468" y="140" font-family="'PingFang SC', sans-serif" font-size="14" font-weight="600" fill="#0F172A">主机 A · cloudflared</text>
+  <text x="468" y="160" font-family="'PingFang SC', sans-serif" font-size="11.5" fill="#475569">维持 4 条长连接（跨至少 2 个数据中心）</text>
+
+  <rect x="374" y="188" width="330" height="64" rx="10" fill="#FFFFFF" stroke="#5EEAD4" stroke-width="1.5" filter="url(#shadow)"/>
+  <rect x="390" y="204" width="66" height="22" rx="6" fill="#0D9488"/>
+  <text x="423" y="219" text-anchor="middle" font-family="'PingFang SC', sans-serif" font-size="11" font-weight="600" fill="#FFFFFF">副本 2</text>
+  <text x="468" y="216" font-family="'PingFang SC', sans-serif" font-size="14" font-weight="600" fill="#0F172A">主机 B · cloudflared</text>
+  <text x="468" y="236" font-family="'PingFang SC', sans-serif" font-size="11.5" fill="#475569">使用同一令牌接入，再建立 4 条长连接</text>
+
+  <rect x="374" y="264" width="330" height="64" rx="10" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.5" stroke-dasharray="5 4"/>
+  <rect x="390" y="280" width="66" height="22" rx="6" fill="#64748B"/>
+  <text x="423" y="295" text-anchor="middle" font-family="'PingFang SC', sans-serif" font-size="11" font-weight="600" fill="#FFFFFF">更多副本</text>
+  <text x="468" y="292" font-family="'PingFang SC', sans-serif" font-size="14" font-weight="600" fill="#334155">按需横向扩容 · 最多 25 个</text>
+  <text x="468" y="312" font-family="'PingFang SC', sans-serif" font-size="11.5" fill="#64748B">单隧道合计最多 100 条并行加密连接</text>
+
+  <!-- Arrows Replicas -> Shared Tunnel Identity -> Service -->
+  <path d="M 704 146 L 744 146 L 744 220 L 780 220" fill="none" stroke="#0D9488" stroke-width="2" marker-end="url(#arr-t)"/>
+  <line x1="704" y1="220" x2="780" y2="220" stroke="#0D9488" stroke-width="2" marker-end="url(#arr-t)"/>
+  <path d="M 704 294 L 744 294 L 744 220 L 780 220" fill="none" stroke="#0D9488" stroke-width="2" stroke-dasharray="4 3" marker-end="url(#arr-t)"/>
+
+  <!-- Right: Shared Tunnel Identity + Internal Services -->
+  <rect x="786" y="108" width="366" height="224" rx="14" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5" filter="url(#shadow)"/>
+  <rect x="806" y="128" width="144" height="22" rx="11" fill="#4F46E5"/>
+  <text x="878" y="143" text-anchor="middle" font-family="'PingFang SC', sans-serif" font-size="11" font-weight="600" fill="#FFFFFF">同一条隧道逻辑身份</text>
+  <text x="806" y="174" font-family="'PingFang SC', sans-serif" font-size="14.5" font-weight="600" fill="#0F172A">共享同一份路由配置与凭据</text>
+  <text x="806" y="196" font-family="'PingFang SC', sans-serif" font-size="12" fill="#64748B">绑定账户里的唯一 UUID，与具体哪台物理机无关</text>
+
+  <rect x="806" y="216" width="326" height="96" rx="10" fill="#F0FDFA" stroke="#99F6E4"/>
+  <text x="824" y="242" font-family="'PingFang SC', sans-serif" font-size="14" font-weight="600" fill="#0F766E">最终触达内部业务服务</text>
+  <text x="824" y="266" font-family="'PingFang SC', sans-serif" font-size="12.5" fill="#334155">• 逐台重启升级副本，外部访问始终在线</text>
+  <text x="824" y="290" font-family="'PingFang SC', sans-serif" font-size="12.5" fill="#334155">• 扩容只需在新机器跑同一个令牌，不改路由</text>
+
+  <!-- Bottom 3 Concept Cards -->
+  <rect x="48" y="356" width="352" height="92" rx="10" fill="#FFFFFF" stroke="#E2E8F0"/>
+  <text x="68" y="382" font-family="'PingFang SC', sans-serif" font-size="14" font-weight="700" fill="#4F46E5">① 隧道（Tunnel）</text>
+  <text x="68" y="405" font-family="'PingFang SC', sans-serif" font-size="12.5" fill="#475569">云端账面上的逻辑身份，拥有全局唯一编号，</text>
+  <text x="68" y="425" font-family="'PingFang SC', sans-serif" font-size="12.5" fill="#475569">统一管理域名路由和认证凭据。</text>
+
+  <rect x="424" y="356" width="352" height="92" rx="10" fill="#FFFFFF" stroke="#E2E8F0"/>
+  <text x="444" y="382" font-family="'PingFang SC', sans-serif" font-size="14" font-weight="700" fill="#0D9488">② 连接器（Connector）</text>
+  <text x="444" y="405" font-family="'PingFang SC', sans-serif" font-size="12.5" fill="#475569">每台内网机器上实际运行的 cloudflared 实</text>
+  <text x="444" y="425" font-family="'PingFang SC', sans-serif" font-size="12.5" fill="#475569">例，各自维持 4 条加密长连接，断线自动重连。</text>
+
+  <rect x="800" y="356" width="352" height="92" rx="10" fill="#FFFFFF" stroke="#E2E8F0"/>
+  <text x="820" y="382" font-family="'PingFang SC', sans-serif" font-size="14" font-weight="700" fill="#007AFF">③ 副本（Replica）</text>
+  <text x="820" y="405" font-family="'PingFang SC', sans-serif" font-size="12.5" fill="#475569">拿同一令牌在不同主机启动的多个连接器，</text>
+  <text x="820" y="425" font-family="'PingFang SC', sans-serif" font-size="12.5" fill="#475569">自动实现容灾切换与无停机滚动升级。</text>
+</svg>

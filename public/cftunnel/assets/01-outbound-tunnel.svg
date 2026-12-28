@@ -1,0 +1,109 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 540" width="1200" height="540">
+  <defs>
+    <marker id="arr-b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#007AFF"/>
+    </marker>
+    <marker id="arr-t" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#0D9488"/>
+    </marker>
+    <marker id="arr-r" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#DC2626"/>
+    </marker>
+    <filter id="shadow" x="-4%" y="-4%" width="108%" height="112%">
+      <feDropShadow dx="0" dy="2" stdDeviation="4" flood-color="#0F172A" flood-opacity="0.06"/>
+    </filter>
+  </defs>
+
+  <rect width="1200" height="540" rx="16" fill="#F8FAFC"/>
+
+  <!-- Header -->
+  <text x="48" y="50" font-family="'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="22" font-weight="600" fill="#0F172A">核心思路对比：传统“开端口等敲门” vs Tunnel“由内向外建隧道”</text>
+  <text x="48" y="76" font-family="'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="14" fill="#64748B">连接方向倒转之后，内网机器不再需要公网 IP，也不必在防火墙上留下任何入站入口</text>
+
+  <!-- Top Band: Traditional Inbound Mode -->
+  <rect x="48" y="102" width="1104" height="114" rx="12" fill="#FFF7ED" stroke="#FDBA74" stroke-width="1.5"/>
+  <rect x="68" y="118" width="96" height="24" rx="12" fill="#EA580C"/>
+  <text x="116" y="134" text-anchor="middle" font-family="'PingFang SC', sans-serif" font-size="12" font-weight="600" fill="#FFFFFF">传统开放方式</text>
+  <text x="176" y="135" font-family="'PingFang SC', sans-serif" font-size="14.5" font-weight="600" fill="#9A3412">外部主动敲门 → 防火墙开孔映射 → 暴露在公网扫描下</text>
+
+  <rect x="68" y="156" width="210" height="42" rx="8" fill="#FFFFFF" stroke="#FED7AA"/>
+  <text x="173" y="182" text-anchor="middle" font-family="'PingFang SC', sans-serif" font-size="13" font-weight="600" fill="#0F172A">外部访客 + 扫描程序</text>
+
+  <line x1="282" y1="177" x2="366" y2="177" stroke="#DC2626" stroke-width="2" marker-end="url(#arr-r)"/>
+  <text x="324" y="168" text-anchor="middle" font-family="'PingFang SC', sans-serif" font-size="11" fill="#B91C1C">公网直连</text>
+
+  <rect x="372" y="156" width="320" height="42" rx="8" fill="#FEF2F2" stroke="#FCA5A5"/>
+  <text x="532" y="182" text-anchor="middle" font-family="'PingFang SC', sans-serif" font-size="12.5" font-weight="600" fill="#991B1B">固定公网 IP + 防火墙放行 443 / 22 / 3389</text>
+
+  <line x1="696" y1="177" x2="778" y2="177" stroke="#DC2626" stroke-width="2" marker-end="url(#arr-r)"/>
+  <text x="737" y="168" text-anchor="middle" font-family="'PingFang SC', sans-serif" font-size="11" fill="#B91C1C">端口映射</text>
+
+  <rect x="784" y="156" width="346" height="42" rx="8" fill="#FFFFFF" stroke="#FED7AA"/>
+  <text x="957" y="182" text-anchor="middle" font-family="'PingFang SC', sans-serif" font-size="12.5" fill="#7C2D12">内网机器直接承压 · IP 变动即失效 · 家庭宽带难打通</text>
+
+  <!-- Bottom Main Band: Cloudflare Tunnel Outbound Mode -->
+  <rect x="48" y="236" width="1104" height="272" rx="14" fill="#FFFFFF" stroke="#93C5FD" stroke-width="1.5" filter="url(#shadow)"/>
+  <rect x="48" y="236" width="1104" height="46" rx="14" fill="#EFF6FF"/>
+  <rect x="48" y="268" width="1104" height="14" fill="#EFF6FF"/>
+  <rect x="68" y="247" width="136" height="24" rx="12" fill="#007AFF"/>
+  <text x="136" y="263" text-anchor="middle" font-family="'PingFang SC', sans-serif" font-size="12" font-weight="600" fill="#FFFFFF">Cloudflare Tunnel</text>
+  <text x="218" y="264" font-family="'PingFang SC', sans-serif" font-size="15" font-weight="600" fill="#0F172A">服务器主动向外建立加密长连接，访客经边缘节点安全转入</text>
+
+  <!-- Node 1: Public Visitor -->
+  <rect x="72" y="308" width="170" height="122" rx="12" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.5"/>
+  <text x="157" y="340" text-anchor="middle" font-family="'PingFang SC', sans-serif" font-size="15" font-weight="600" fill="#0F172A">公网访客</text>
+  <text x="157" y="366" text-anchor="middle" font-family="'PingFang SC', sans-serif" font-size="12" fill="#475569">浏览器 / 客户端</text>
+  <rect x="92" y="384" width="130" height="28" rx="6" fill="#EFF6FF"/>
+  <text x="157" y="402" text-anchor="middle" font-family="'PingFang SC', sans-serif" font-size="11.5" font-weight="600" fill="#1D4ED8">访问自定义域名</text>
+
+  <!-- Arrow 1 -->
+  <line x1="244" y1="354" x2="322" y2="354" stroke="#007AFF" stroke-width="2.2" marker-end="url(#arr-b)"/>
+  <text x="283" y="344" text-anchor="middle" font-family="'PingFang SC', sans-serif" font-size="11.5" font-weight="600" fill="#1D4ED8">① HTTPS</text>
+  <line x1="324" y1="386" x2="248" y2="386" stroke="#64748B" stroke-width="1.8" stroke-dasharray="4 3" marker-end="url(#arr-b)"/>
+  <text x="283" y="404" text-anchor="middle" font-family="'PingFang SC', sans-serif" font-size="11" fill="#64748B">④ 返回响应</text>
+
+  <!-- Node 2: Cloudflare Edge -->
+  <rect x="328" y="298" width="254" height="142" rx="12" fill="#EFF6FF" stroke="#60A5FA" stroke-width="1.5"/>
+  <rect x="346" y="312" width="128" height="22" rx="11" fill="#007AFF"/>
+  <text x="410" y="327" text-anchor="middle" font-family="'PingFang SC', sans-serif" font-size="11" font-weight="600" fill="#FFFFFF">Cloudflare 边缘网络</text>
+  <text x="346" y="356" font-family="'PingFang SC', sans-serif" font-size="14" font-weight="600" fill="#0F172A">全球 300+ 城市就近接入</text>
+  <text x="346" y="380" font-family="'PingFang SC', sans-serif" font-size="12" fill="#334155">• HTTPS 加密终结与证书托管</text>
+  <text x="346" y="401" font-family="'PingFang SC', sans-serif" font-size="12" fill="#334155">• WAF 防火墙与 DDoS 攻击拦截</text>
+  <text x="346" y="422" font-family="'PingFang SC', sans-serif" font-size="12" fill="#334155">• Access 访问者身份校验</text>
+
+  <!-- Arrows between Edge and Intranet -->
+  <line x1="734" y1="328" x2="588" y2="328" stroke="#0D9488" stroke-width="2.6" marker-end="url(#arr-t)"/>
+  <rect x="590" y="301" width="144" height="21" rx="5" fill="#CCFBF1"/>
+  <text x="662" y="316" text-anchor="middle" font-family="'PingFang SC', sans-serif" font-size="11" font-weight="700" fill="#0F766E">⓪ 主动向外建 4 条长连接</text>
+
+  <line x1="584" y1="370" x2="732" y2="370" stroke="#007AFF" stroke-width="2.2" marker-end="url(#arr-b)"/>
+  <text x="658" y="361" text-anchor="middle" font-family="'PingFang SC', sans-serif" font-size="11.5" font-weight="600" fill="#1D4ED8">② 沿已有隧道下发</text>
+
+  <line x1="734" y1="406" x2="588" y2="406" stroke="#64748B" stroke-width="1.8" stroke-dasharray="4 3" marker-end="url(#arr-t)"/>
+  <text x="658" y="424" text-anchor="middle" font-family="'PingFang SC', sans-serif" font-size="11" fill="#475569">④ 响应经隧道回传</text>
+
+  <!-- Node 3: Intranet Box -->
+  <rect x="738" y="298" width="390" height="142" rx="12" fill="#F0FDFA" stroke="#2DD4BF" stroke-width="1.5"/>
+  <rect x="754" y="312" width="218" height="22" rx="11" fill="#0D9488"/>
+  <text x="863" y="327" text-anchor="middle" font-family="'PingFang SC', sans-serif" font-size="11" font-weight="600" fill="#FFFFFF">你的内网 · 无公网 IP · 零入站端口</text>
+
+  <!-- cloudflared -->
+  <rect x="754" y="346" width="146" height="78" rx="8" fill="#FFFFFF" stroke="#5EEAD4" stroke-width="1.5"/>
+  <text x="827" y="370" text-anchor="middle" font-family="'SF Mono', 'PingFang SC', sans-serif" font-size="13" font-weight="700" fill="#0F766E">cloudflared</text>
+  <text x="827" y="390" text-anchor="middle" font-family="'PingFang SC', sans-serif" font-size="11.5" fill="#475569">后台连接器程序</text>
+  <text x="827" y="408" text-anchor="middle" font-family="'PingFang SC', sans-serif" font-size="11" fill="#64748B">按规则分发流量</text>
+
+  <!-- Arrow 3 -->
+  <line x1="902" y1="385" x2="958" y2="385" stroke="#0D9488" stroke-width="2" marker-end="url(#arr-t)"/>
+  <text x="930" y="375" text-anchor="middle" font-family="'PingFang SC', sans-serif" font-size="11" font-weight="600" fill="#0F766E">③ 转发</text>
+
+  <!-- Internal Service -->
+  <rect x="962" y="346" width="150" height="78" rx="8" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5"/>
+  <text x="1037" y="370" text-anchor="middle" font-family="'PingFang SC', sans-serif" font-size="13.5" font-weight="600" fill="#0F172A">内部目标服务</text>
+  <text x="1037" y="391" text-anchor="middle" font-family="'SF Mono', monospace" font-size="11.5" fill="#334155">localhost:8080</text>
+  <text x="1037" y="410" text-anchor="middle" font-family="'PingFang SC', sans-serif" font-size="11" fill="#64748B">网站 / NAS / 后台</text>
+
+  <!-- Bottom Summary Strip -->
+  <rect x="72" y="454" width="1056" height="36" rx="8" fill="#F8FAFC" stroke="#E2E8F0"/>
+  <text x="600" y="477" text-anchor="middle" font-family="'PingFang SC', sans-serif" font-size="12.5" font-weight="600" fill="#334155">家庭宽带 · 云私有网络 · 容器集群均适用   |   服务器换 IP 或换机房，隧道自动重连照常在线   |   全套餐免费使用</text>
+</svg>
