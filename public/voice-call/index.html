@@ -764,7 +764,7 @@
           <!-- Node 2 -->
           <rect x="244" y="16" width="186" height="92" rx="10" fill="var(--app-surface)" stroke="var(--app-border)" stroke-width="1.2" />
           <text x="337" y="47" text-anchor="middle" fill="var(--app-accent)" font-size="11" font-weight="600">媒体网关</text>
-          <text x="337" y="70" text-anchor="middle" fill="var(--app-text)" font-size="14" font-weight="600">Twilio 虚拟号</text>
+          <text x="337" y="70" text-anchor="middle" fill="var(--app-text)" font-size="14" font-weight="600">VoIP 虚拟号</text>
           <text x="337" y="90" text-anchor="middle" fill="var(--app-faint)" font-size="11.5">接听来电 · 转发语音流</text>
 
           <line x1="436" y1="62" x2="476" y2="62" stroke="var(--app-accent)" stroke-width="1.6" marker-end="url(#arrow)" />
@@ -783,7 +783,25 @@
           <text x="788" y="70" text-anchor="middle" fill="var(--app-text)" font-size="14" font-weight="600">Gemini / OpenAI</text>
           <text x="788" y="90" text-anchor="middle" fill="var(--app-faint)" font-size="11.5">低延迟双工对话</text>
         </svg>
-        <div class="flow-caption">完整通话链路：任意电话拨打 Twilio 美国号码 → Webhook 触发 OpenClaw → 实时语音模型自然对话并按需调用秘书能力。</div>
+        <div class="flow-caption">完整通话链路：任意电话拨打 VoIP 虚拟号（下文以 Twilio 为例）→ Webhook 触发 OpenClaw → 实时语音模型自然对话并按需调用秘书能力。</div>
+      </div>
+
+      <div class="two-col" style="margin-top: 18px;">
+        <div class="option-card accent">
+          <h3>核心优势 <span class="tag accent">轻入口 · 本地可控</span></h3>
+          <ul>
+            <li>不需要安装 App，普通电话拨号即用。</li>
+            <li>支持按需回拨，可主动致电提醒或反馈结果。</li>
+            <li>完全本地化部署，可以方便地操作本机资源，特别适合接入已经打通了智能家居的家庭主机（NAS）。</li>
+          </ul>
+        </div>
+        <div class="option-card">
+          <h3>典型定位 <span class="tag">按权限灵活切换</span></h3>
+          <ul>
+            <li><strong>私人助理</strong>：开启权限并配置呼入 / 呼出白名单，安全调用本机能力与家庭设备。</li>
+            <li><strong>智能客服</strong>：不开放操作权限，仅挂载知识库，对外提供自动电话咨询与答疑。</li>
+          </ul>
+        </div>
       </div>
     </section>
 
